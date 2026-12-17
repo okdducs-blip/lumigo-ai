@@ -1,7 +1,7 @@
 // LumiGo AI frontend configuration.
 // These are public configuration values, never secret keys.
 const LUMIGO_API_URL = "https://lumigo-ai-api.okdducs.workers.dev";
-const TURNSTILE_SITE_KEY = "PASTE_TURNSTILE_SITE_KEY_HERE";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGzq3puagJKTQQHT";
 
 const form = document.getElementById("chat-form");
 const input = document.getElementById("chat-input");
