@@ -119,7 +119,7 @@
    <label class="studio-label" for="optimizer-tasks">Mỗi dòng: Tên công việc | số giờ | ưu tiên (1–5)</label>
    <textarea id="optimizer-tasks" rows="7" maxlength="6000" spellcheck="false" placeholder="Ví dụ: Nghiên cứu khách hàng | 3 | 5"> </textarea>
    <label class="studio-label" for="optimizer-capacity">Số giờ làm việc mỗi ngày</label>
-   <input id="optimizer-capacity" type="number" min="1" max="24" step="0.5" value="6">
+   <input id="optimizer-capacity" type="number" min="1" max="24" step="0.01" value="6">
    <button class="studio-button" id="optimizer-run" type="button">Tối ưu lịch công việc</button>
    <div class="advanced-output" id="optimizer-results" role="status" aria-live="polite" hidden></div>
    <p class="studio-note">Đang dùng thuật toán heuristic chạy cục bộ, chưa kết nối phần cứng máy tính lượng tử.</p>
@@ -158,7 +158,7 @@
 <section class="closing-cta"><div><p class="eyebrow">Ý TƯỞNG CỦA BẠN XỨNG ĐÁNG ĐƯỢC BẮT ĐẦU</p><h2>Sẵn sàng khám phá<br>LumiGo AI?</h2><p>Bắt đầu với một câu hỏi. Phần còn lại, hãy cùng LumiGo tìm lời giải.</p></div><a class="button primary" href="#account">Bắt đầu miễn phí <span>→</span></a></section>
 </main>
 <footer id="about"><a class="brand" href="#"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a><p>© 2026 LumiGo AI. Đồng hành cùng những ý tưởng tốt đẹp.</p><a href="#top">Lên đầu trang ↑</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="i18n.js?v=94" defer></script><script src="app.js?v=95" defer></script><script type="module" src="advanced-tools.mjs?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="i18n.js?v=94" defer></script><script src="app.js?v=96" defer></script><script type="module" src="advanced-tools.mjs?v=1"></script>
 <script>
 (function(){
  const root=document.documentElement,modeEl=document.getElementById("theme-mode"),customEl=document.getElementById("theme-custom"),panel=document.getElementById("theme-panel"),openBtn=document.getElementById("theme-open");
