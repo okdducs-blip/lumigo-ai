@@ -163,6 +163,18 @@ fr:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. 
 };
 for(const [lang,dict] of Object.entries(IMAGE_CHAT_RESET_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const NON_TEXTUAL_BETA_TRANSLATIONS={
+en:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"Browser-based voice input and spoken answers are available; you can send images for analysis with GPT-6.1 Terra or GPT-6.3 Astra. Video generation and advanced audio processing are still in development."},
+zh:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"现已支持通过浏览器语音输入和朗读回答；可发送图片并使用 GPT-6.1 Terra 或 GPT-6.3 Astra 分析。视频生成和高级音频处理仍在开发中。"},
+ja:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"ブラウザーでの音声入力と回答の読み上げに対応しました。GPT-6.1 Terra または GPT-6.3 Astra で画像を分析できます。動画生成と高度な音声処理は開発中です。"},
+ko:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"브라우저 음성 입력과 답변 읽기를 지원합니다. GPT-6.1 Terra 또는 GPT-6.3 Astra로 이미지를 분석할 수 있습니다. 동영상 생성과 고급 오디오 처리는 개발 중입니다."},
+th:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"รองรับการป้อนเสียงและอ่านคำตอบผ่านเบราว์เซอร์แล้ว สามารถส่งภาพเพื่อวิเคราะห์ด้วย GPT-6.1 Terra หรือ GPT-6.3 Astra ได้ การสร้างวิดีโอและประมวลผลเสียงขั้นสูงยังอยู่ระหว่างพัฒนา"},
+es:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"Ya se admiten la entrada por voz y la lectura de respuestas en el navegador; puedes enviar imágenes para analizarlas con GPT-6.1 Terra o GPT-6.3 Astra. La generación de vídeo y el procesamiento de audio avanzado siguen en desarrollo."},
+fr:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.":"La saisie vocale et la lecture des réponses dans le navigateur sont disponibles ; vous pouvez envoyer des images pour analyse avec GPT-6.1 Terra ou GPT-6.3 Astra. La génération vidéo et le traitement audio avancé sont encore en développement."}
+};
+for(const [lang,dict] of Object.entries(NON_TEXTUAL_BETA_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
