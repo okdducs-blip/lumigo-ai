@@ -306,3 +306,30 @@ html[data-theme="dark"] .studio-safety{color:#b8d9bf!important;background:#1d332
 .social-auth-button:disabled{opacity:.62;cursor:not-allowed;filter:saturate(.55)}
 .provider-note{margin:10px 0 16px;padding:10px 12px;border:1px solid #e5edf5;border-radius:12px;background:#f7faff;color:#68788d;font-size:12px;line-height:1.55;text-align:center}
 html[data-theme="dark"] .provider-note{background:#1a2635;border-color:#30445b;color:#b8c7d8}
+
+/* LumiGo Advanced Intelligence: six clearly-labelled capability pillars */
+.advanced-section{padding-top:84px;padding-bottom:86px}
+.advanced-section h2{max-width:760px;margin:0 0 16px;color:var(--navy);font:800 clamp(30px,4vw,46px)/1.2 Manrope,sans-serif;letter-spacing:-1.5px}
+.advanced-section h2 span{color:var(--blue)}
+.advanced-lead{max-width:720px;color:var(--muted);font-size:16px;line-height:1.8;margin:0 0 30px}
+.advanced-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.advanced-card{min-width:0;padding:23px;border:1px solid #e1eaf4;border-radius:20px;background:linear-gradient(150deg,#fff,#f8fbff);box-shadow:0 12px 34px rgba(22,74,125,.045);transition:transform .2s,border-color .2s,box-shadow .2s}
+.advanced-card:hover{transform:translateY(-4px);border-color:#cbdff2;box-shadow:0 18px 38px rgba(22,74,125,.09)}
+.advanced-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.advanced-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#edf6ff;color:var(--blue);font-size:24px;font-weight:800}
+.advanced-status{font-size:9px;font-weight:800;letter-spacing:.6px;padding:6px 8px;border-radius:999px;white-space:nowrap}
+.advanced-status.beta{background:#eef7ef;color:#397448}
+.advanced-status.roadmap{background:#fff7e8;color:#8b6824}
+.advanced-status.research{background:#f1efff;color:#6853a5}
+.advanced-card h3{font:800 17px/1.4 Manrope,sans-serif;color:var(--navy);margin:0 0 10px}
+.advanced-card p{font-size:13px;line-height:1.75;color:var(--muted);margin:0}
+.advanced-disclaimer{margin:22px 0 0;padding:13px 16px;border-left:3px solid var(--gold);border-radius:0 12px 12px 0;background:#fffaf0;color:#735d2d;font-size:12px;line-height:1.7}
+html[data-theme="dark"] .advanced-card{background:linear-gradient(150deg,#192638,#162233);border-color:#30445b}
+html[data-theme="dark"] .advanced-card h3{color:#e4efff}
+html[data-theme="dark"] .advanced-status.beta{background:#20382a;color:#b8d9bf}
+html[data-theme="dark"] .advanced-status.roadmap{background:#3b3220;color:#f0d99c}
+html[data-theme="dark"] .advanced-status.research{background:#302a49;color:#d0c4ff}
+html[data-theme="dark"] .advanced-disclaimer{background:#302b20;color:#f0d99c}
+@media(max-width:850px){.advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.advanced-section{padding-top:60px;padding-bottom:62px}.advanced-grid{grid-template-columns:1fr;gap:12px}.advanced-card{padding:19px}.advanced-lead{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.advanced-card{transition:none}.advanced-card:hover{transform:none}}

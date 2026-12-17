@@ -124,3 +124,29 @@ test("clears the previous account chat when signing out", () => {
   assert.ok(app.includes('session=null;remainingToday=null;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
   assert.ok(app.includes('else if(event==="SIGNED_OUT"){clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
 });
+
+test("Advanced Intelligence section presents all six pillars with honest rollout labels", () => {
+  assert.match(html, /id="advanced-ai"/);
+  for (const pillar of ["AI Tác Nhân · Multi-Agent Hub","Safe AI & Security Scanner","Non-Textual AI · Giọng nói & Thị giác","Sovereign Cloud \/ Local AI","Quantum Optimizer","Bio-Tech & Neural API"]) {
+    assert.ok(html.includes(pillar), "Missing advanced pillar: " + pillar);
+  }
+  assert.match(html, /BẢN THỬ NGHIỆM/);
+  assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
+  assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
+  assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
+  assert.match(html, /styles\.css\?v=91/);
+  assert.match(html, /i18n\.js\?v=91/);
+  assert.match(sw, /lumigo-shell-v30/);
+});
+test("Advanced Intelligence copy is translated for all supported languages", () => {
+  const copy = i18n.slice(i18n.indexOf("const CURRENT_COPY="));
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const start = copy.indexOf(locale + ":{");
+    assert.ok(start >= 0, "Missing current copy locale " + locale);
+    const end = copy.indexOf("\n},", start);
+    const block = copy.slice(start, end < 0 ? undefined : end);
+    for (const phrase of ["AI Tác Nhân · Multi-Agent Hub","Safe AI & Security Scanner","Non-Textual AI · Giọng nói & Thị giác","Sovereign Cloud / Local AI","Quantum Optimizer","Bio-Tech & Neural API"]) {
+      assert.ok(block.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
+    }
+  }
+});
