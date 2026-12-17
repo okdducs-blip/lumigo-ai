@@ -44,7 +44,7 @@ export function optimizeSchedule(raw,capacity){
    remaining=Number((remaining-allocated).toFixed(2));
   }
  }
- return {days,totalHours:Number(tasks.reduce((sum,t)=>sum+t.hours,0).toFixed(2)),taskCount:tasks.length,method:"priority-first greedy scheduling"};
+ return {days,totalHours:tasks.reduce((sum,t)=>sum+t.units,0)/100,taskCount:tasks.length,method:"priority-first greedy scheduling"};
 }
 if(typeof document!=="undefined"){
  const show=(id,text)=>{const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=text}};
