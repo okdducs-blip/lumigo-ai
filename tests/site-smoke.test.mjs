@@ -146,8 +146,8 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=93"));
   assert.ok(html.includes("i18n.js?v=96"));
-  assert.match(sw, /lumigo-shell-v39/);
-  assert.ok(html.includes("app.js?v=98"));
+  assert.match(sw, /lumigo-shell-v40/);
+  assert.ok(html.includes("app.js?v=99"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
