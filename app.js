@@ -42,6 +42,34 @@ $("logout-button").addEventListener("click",async()=>{if(!supabaseClient)return;
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,s)=>{session=s;updateUI()});
 async function initTurnstile(){if(!window.turnstile){status.textContent="Không tải được xác minh bảo mật. Hãy tải lại trang.";return}turnstileWidgetId=window.turnstile.render(turnstileContainer,{sitekey:TURNSTILE_SITE_KEY,callback:t=>{turnstileToken=t;updateUI()},"expired-callback":()=>{turnstileToken="";updateUI()},"error-callback":()=>{turnstileToken="";updateUI()}});updateUI()}
 const ts=document.createElement("script");ts.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";ts.async=true;ts.defer=true;ts.onload=initTurnstile;ts.onerror=()=>{status.textContent="Không tải được xác minh bảo mật."};document.head.appendChild(ts);
+// Context-aware tool suggestions: recommend the next useful LumiGo tool without forcing a mode.
+const smartSuggest=$("smart-suggest"),smartSuggestTitle=$("smart-suggest-title"),smartSuggestCopy=$("smart-suggest-copy"),smartSuggestAction=$("smart-suggest-action");
+let activeSuggestion=null;
+function detectToolSuggestion(raw){
+ const q=raw.toLowerCase();
+ if(/video|clip|reel|tiktok|youtube|quảng cáo.*(ảnh|video)|tạo.*(phim|clip)/i.test(q))return {kind:"video",title:"Gợi ý: Video AI",copy:"Yêu cầu này phù hợp với Video AI. Công cụ đang trong giai đoạn tích hợp, chưa tạo video thật.",action:"Xem Video AI"};
+ if(/marketing|tiếp thị|bán hàng|khách hàng|doanh thu|quảng bá|kinh doanh|chiến dịch|nội dung.*bán/i.test(q))return {kind:"agent",title:"Gợi ý: Agent Team",copy:"Đội AI có thể chia việc nghiên cứu, marketing, bán hàng và kiểm tra kế hoạch.",action:"Mở Agent Team"};
+ if(/dịch|translate|translation|ngôn ngữ/i.test(q))return {kind:"chat",title:"Gợi ý: Dịch thuật",copy:"LumiGo có thể dịch và giữ đúng giọng điệu. Hãy gửi đoạn văn cùng ngôn ngữ đích.",action:"Dùng gợi ý"};
+ if(/học|giải thích|bài tập|ôn thi|learn|study/i.test(q))return {kind:"chat",title:"Gợi ý: Gia sư AI",copy:"LumiGo có thể giải thích từng bước, đưa ví dụ và câu hỏi luyện tập.",action:"Dùng gợi ý"};
+ if(/viết|email|bài đăng|caption|nội dung|write|draft/i.test(q))return {kind:"chat",title:"Gợi ý: Trợ lý viết",copy:"LumiGo có thể lên dàn ý, viết bản nháp và chỉnh giọng văn theo đối tượng.",action:"Dùng gợi ý"};
+ if(/nghiên cứu|phân tích|so sánh|research|analyze/i.test(q))return {kind:"agent",title:"Gợi ý: Agent Team",copy:"Có thể chia nhiệm vụ thành nghiên cứu, phân tích và kiểm tra kết quả.",action:"Mở Agent Team"};
+ return null;
+}
+function refreshSmartSuggestion(){
+ if(!smartSuggest)return;
+ const suggestion=detectToolSuggestion(input.value.trim());
+ activeSuggestion=suggestion;
+ smartSuggest.hidden=!suggestion;
+ if(suggestion){smartSuggestTitle.textContent=suggestion.title;smartSuggestCopy.textContent=suggestion.copy;smartSuggestAction.textContent=suggestion.action;}
+}
+input.addEventListener("input",refreshSmartSuggestion);
+smartSuggestAction?.addEventListener("click",()=>{
+ if(!activeSuggestion)return;
+ if(activeSuggestion.kind==="video"){document.getElementById("ai-studio")?.scrollIntoView({behavior:"smooth"});document.getElementById("video-prompt").value=input.value.trim();document.querySelector('input[name="video-mode"][value="text"]').checked=true;return;}
+ if(activeSuggestion.kind==="agent"){document.getElementById("ai-studio")?.scrollIntoView({behavior:"smooth"});agentTaskInput.value=input.value.trim();agentTaskInput.focus();return;}
+ input.focus();
+});
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.prompt;input.focus();refreshSmartSuggestion();document.getElementById("chat-input").scrollIntoView({behavior:"smooth",block:"center"});}));
 form.addEventListener("submit",async event=>{event.preventDefault();const message=input.value.trim();if(!message||busy||!session||!turnstileToken)return;addMessage(message,"user");input.value="";busy=true;updateUI();try{const response=await fetch(LUMIGO_API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({message,history:conversation.slice(-10),turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value})});const data=await response.json();if(typeof data.remaining==="number")remainingToday=data.remaining;if(!response.ok)throw new Error(data.error||"Không thể kết nối LumiGo.");addMessage(data.answer||"LumiGo chưa có câu trả lời.","assistant");conversation.push({role:"user",content:message},{role:"assistant",content:data.answer||""});if(conversation.length>10)conversation.splice(0,conversation.length-10);if(typeof data.remaining==="number")remainingToday=data.remaining}catch(error){addMessage(error.message||"Có lỗi kết nối.","assistant")}finally{busy=false;turnstileToken="";if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);updateUI()}});
 window.addEventListener("error",event=>{if(accountStatus&&accountStatus.textContent.includes("Đang"))accountStatus.textContent="Lỗi JavaScript: "+(event.message||"Không xác định")});window.addEventListener("unhandledrejection",event=>{if(accountStatus)accountStatus.textContent="Lỗi khởi tạo: "+(event.reason?.message||"Yêu cầu bị từ chối")});refreshSession();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
