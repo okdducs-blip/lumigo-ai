@@ -88,3 +88,10 @@ test("frontend handles non-JSON API responses without exposing a raw JSON parse 
   assert.match(app, /Máy chủ trả về dữ liệu không hợp lệ/);
   assert.equal((app.match(/readApiResponse\(response\)/g)||[]).length, 3);
 });
+
+ 
+test("API error responses preserve server-provided quota information", () => {
+  assert.match(app, /if\(!response\.ok\)\{const error=new Error\(data\.error/);
+  assert.match(app, /if\(typeof data\.remaining==="number"\)error\.remaining=data\.remaining/);
+  assert.match(app, /if\(typeof error\.remaining==="number"\)remainingToday=error\.remaining/);
+});
