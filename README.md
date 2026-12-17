@@ -4,8 +4,8 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 
 ## What is currently connected
 - GitHub Pages hosts the web application.
-- Supabase Auth supports email/password sign-up and sign-in.
-- The frontend points to a Cloudflare Worker endpoint; the Worker source validates Supabase sessions, Turnstile tokens and daily quota. Live Worker runtime configuration and provider availability still require a real end-to-end check.
+- Supabase Auth supports email/password sign-up, sign-in, password-reset email requests and password recovery. Recovery email delivery and redirect allowlisting must be configured in Supabase Auth.
+- The frontend points to a Cloudflare Worker endpoint; the Worker source validates Supabase sessions, Turnstile tokens and daily quota. The Worker now accepts modern Supabase publishable/secret keys (with legacy-key fallback) and bounds upstream request timeouts. Live Worker runtime configuration and provider availability still require a real end-to-end check.
 - Cloudflare Turnstile provides an anti-abuse check.
 - The Worker is configured to call the OpenAI Responses API using an allowlist of model IDs; a successful mock test does not prove the configured provider model is enabled for the deployed account.
 - Supabase enforces a limit of 10 AI requests per account per UTC day.
@@ -23,6 +23,7 @@ Do not market unavailable features as live. Do not accept payments until billing
 
 ## Deploy
 1. Set GitHub Pages source to **GitHub Actions**.
+2. Cloudflare Worker deployment is defined in `.github/workflows/worker-deploy.yml`; it requires the GitHub Actions repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. If they are missing, the Worker tests run and deployment is skipped.
 2. Push changes to `main` or manually run **Deploy LumiGo AI to GitHub Pages**.
 3. Check the Actions run's build and deploy jobs.
 
