@@ -10,7 +10,7 @@ export default {
   const auth=request.headers.get("Authorization")||"";
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
   let body;try{body=await request.json()}catch{return json({error:"Invalid JSON body."},400,cors)}
-  const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"",locale=typeof body.locale==="string"?body.locale:"vi";
+  const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"";
   const requestedModel=typeof body.model==="string"?body.model:"gpt-6-luna";
   const model=allowedModel(requestedModel);
   if(!model)return json({error:"Unsupported AI model."},400,cors);
