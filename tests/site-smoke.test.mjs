@@ -85,7 +85,8 @@ test("account controls have distinct actions and iPhone-friendly input semantics
 
 test("frontend handles non-JSON API responses without exposing a raw JSON parse error", () => {
   assert.match(app, /async function readApiResponse\(response\)/);
-  assert.match(app, /Máy chủ trả về dữ liệu không hợp lệ/);\n  assert.match(app, /Sẵn sàng gửi yêu cầu · tối đa 10 lượt\\/ngày/);
+  assert.match(app, /Máy chủ trả về dữ liệu không hợp lệ/);
+  assert.match(app, /Sẵn sàng gửi yêu cầu · tối đa 10 lượt\\/ngày/);
   assert.match(app, /if\(!data\|\|typeof data!=="object"\|\|Array\.isArray\(data\)\)/);
   assert.match(app, /typeof data\.answer!=="string"\|\|!data\.answer\.trim\(\)/);
   assert.equal((app.match(/readApiResponse\(response\)/g)||[]).length, 3);
@@ -138,13 +139,14 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=93"));
   assert.ok(html.includes("i18n.js?v=95"));
-  assert.match(sw, /lumigo-shell-v37/);\n  assert.ok(html.includes("app.js?v=97"));
+  assert.match(sw, /lumigo-shell-v37/);
+  assert.ok(html.includes("app.js?v=97"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
+  const source = "Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày";
   for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
-    assert.match(block, new RegExp(locale + ":\\\\{"));
-    assert.ok(block.includes(JSON.stringify("Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày")), "Missing Vietnamese source status");
+    assert.ok(block.includes(locale + ":{" + JSON.stringify(source) + ":"), "Missing ready-status translation for " + locale);
   }
 });
 test("Advanced Intelligence copy is translated for all supported languages", () => {
