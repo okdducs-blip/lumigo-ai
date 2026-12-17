@@ -21,27 +21,29 @@ export function scanSource(source){
 export function optimizeSchedule(raw,capacity){
  if(typeof raw!=="string"||raw.length>6000)throw new RangeError("Task input must be at most 6 KB");
  const daily=Number(capacity);
- if(!Number.isFinite(daily)||daily<1||daily>24)throw new RangeError("Daily capacity must be between 1 and 24 hours");
+ if(!Number.isFinite(daily)||daily<0.01||daily>24||Math.abs(daily*100-Math.round(daily*100))>1e-7)throw new RangeError("Daily capacity must be between 0.01 and 24 hours, with at most 2 decimal places");
+ const dailyUnits=Math.round(daily*100);
  const tasks=raw.split(/\r?\n/).map((line,index)=>{
   if(!line.trim())return null;
   const parts=line.split("|").map(x=>x.trim());
   if(parts.length!==3)throw new Error("Line "+(index+1)+": use Name | hours | priority");
   const hours=Number(parts[1]),priority=Number(parts[2]);
-  if(!parts[0]||!Number.isFinite(hours)||hours<=0||hours>500||!Number.isInteger(priority)||priority<1||priority>5)throw new Error("Line "+(index+1)+": invalid name, hours, or priority");
-  return {name:parts[0],hours,priority,index};
+  if(!parts[0]||!Number.isFinite(hours)||hours<0.01||hours>500||Math.abs(hours*100-Math.round(hours*100))>1e-7||!Number.isInteger(priority)||priority<1||priority>5)throw new Error("Line "+(index+1)+": invalid name, hours (use up to 2 decimal places), or priority");
+  return {name:parts[0],units:Math.round(hours*100),priority,index};
  }).filter(Boolean);
  if(!tasks.length)throw new Error("Add at least one task");
  tasks.sort((a,b)=>b.priority-a.priority||a.index-b.index);
  const days=[];
  for(const task of tasks){
-  let remaining=task.hours;
-  while(remaining>0.000001){
+  let remaining=task.units;
+  while(remaining>0){
    let day=days[days.length-1];
-   if(!day||day.used>=daily-0.000001){day={number:days.length+1,used:0,items:[]};days.push(day)}
-   const allocated=Math.min(remaining,daily-day.used);
-   day.items.push({name:task.name,hours:Number(allocated.toFixed(2)),priority:task.priority});
-   day.used=Number((day.used+allocated).toFixed(2));
-   remaining=Number((remaining-allocated).toFixed(2));
+   if(!day||day.usedUnits>=dailyUnits){day={number:days.length+1,used:0,usedUnits:0,items:[]};days.push(day)}
+   const allocated=Math.min(remaining,dailyUnits-day.usedUnits);
+   day.items.push({name:task.name,hours:allocated/100,priority:task.priority});
+   day.usedUnits+=allocated;
+   day.used=day.usedUnits/100;
+   remaining-=allocated;
   }
  }
  return {days,totalHours:tasks.reduce((sum,t)=>sum+t.units,0)/100,taskCount:tasks.length,method:"priority-first greedy scheduling"};
