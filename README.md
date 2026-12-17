@@ -14,6 +14,7 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 
 ## Not yet implemented
 - Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
+- Browser speech playback is available when the device supports Speech Synthesis; speech-to-text is enabled only when the browser exposes the Web Speech Recognition API. These browser features are not a cloud voice model, and recognition behavior depends on the browser/OS.
 - Persistent chat history across browser sessions/devices.
 - Payments, subscriptions, invoices, refunds and transaction reconciliation.
 - Actual video generation. The Video AI area is a UI preview only.
