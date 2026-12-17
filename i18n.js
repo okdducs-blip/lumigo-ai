@@ -175,6 +175,18 @@ fr:{"Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trì
 };
 for(const [lang,dict] of Object.entries(NON_TEXTUAL_BETA_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const VOICE_PRIVACY_TRANSLATIONS={
+en:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"Voice recognition uses your browser's service; audio is not sent to LumiGo servers."},
+zh:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"语音识别使用浏览器提供的服务；音频不会发送到 LumiGo 服务器。"},
+ja:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"音声認識はブラウザーのサービスを使用します。音声はLumiGoのサーバーに送信されません。"},
+ko:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"음성 인식은 브라우저 서비스를 사용하며 오디오는 LumiGo 서버로 전송되지 않습니다."},
+th:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"การรู้จำเสียงใช้บริการของเบราว์เซอร์ และจะไม่ส่งเสียงไปยังเซิร์ฟเวอร์ LumiGo"},
+es:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"El reconocimiento de voz utiliza el servicio del navegador; el audio no se envía a los servidores de LumiGo."},
+fr:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi aux máy chủ LumiGo.":"La reconnaissance vocale utilise le service du navigateur ; l’audio n’est pas envoyé aux serveurs de LumiGo."}
+};
+for(const [lang,dict] of Object.entries(VOICE_PRIVACY_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
