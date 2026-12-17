@@ -160,3 +160,39 @@ test("returns updated quota after an unexpected provider network failure and ref
     assert.ok(calls.some(url => url.endsWith("/rpc/release_daily_quota")));
   } finally { globalThis.fetch = originalFetch; }
 });
+
+
+test("rejects non-object JSON bodies with a client error", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("external fetch must not run"); };
+  try {
+    for (const value of ["null", "[]", '"text"']) {
+      const request = new Request("https://worker.example/api/chat", {
+        method: "POST",
+        headers: { Origin: env.ALLOWED_ORIGIN, Authorization: "Bearer test-session", "Content-Type": "application/json" },
+        body: value
+      });
+      const response = await worker.fetch(request, env);
+      assert.equal(response.status, 400);
+      assert.match((await response.json()).error, /JSON body must be an object/);
+    }
+    assert.equal(called, false);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("rejects oversized request bodies before contacting external services", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("external fetch must not run"); };
+  try {
+    const request = new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: { Origin: env.ALLOWED_ORIGIN, Authorization: "Bearer test-session", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "x".repeat(70000), turnstileToken: "token" })
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 413);
+    assert.equal(called, false);
+  } finally { globalThis.fetch = originalFetch; }
+});
