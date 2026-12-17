@@ -1,39 +1,23 @@
-# LumiGo AI backend (Cloudflare Worker)
+# LumiGo AI backend
 
-This Worker provides the protected server-side endpoint for the LumiGo chat UI.
+## Add these Cloudflare Worker settings
+Existing settings stay unchanged. Add the following:
+- SUPABASE_URL — Project URL, Worker variable.
+- SUPABASE_ANON_KEY — publishable/anon key, Worker variable.
+- SUPABASE_SERVICE_ROLE_KEY — service_role/secret key, Worker Secret only. Never put it in GitHub or app.js.
 
-## Required Worker secrets
+Existing secrets: OPENAI_API_KEY and TURNSTILE_SECRET_KEY.
+Existing variables: ALLOWED_ORIGIN, ALLOWED_HOSTNAME, OPENAI_MODEL.
 
-Set these in Cloudflare Worker Settings > Variables and Secrets as **Secret** values:
-- `OPENAI_API_KEY`: API key from the OpenAI Platform.
-- `TURNSTILE_SECRET_KEY`: secret key for the Cloudflare Turnstile widget.
+## Supabase setup
+1. Create a Supabase project.
+2. Run the complete supabase/schema.sql script in SQL Editor.
+3. Copy Project URL and publishable/anon key into the two placeholders in app.js.
+4. Add Project URL and anon key as Worker variables; add service_role key as a Worker Secret.
+5. Keep email confirmation enabled where available.
 
-Never put either secret in GitHub files or website JavaScript. The public Turnstile site key belongs in `app.js`.
+## Deploy
+Cloudflare > Workers & Pages > lumigo-ai-api > Edit code. Replace the entire Worker editor with worker/index.js from this repository, then Deploy. Keep existing settings.
 
-## Deploy from the Cloudflare dashboard (iPhone-friendly)
-
-1. Open Cloudflare > Workers & Pages > `lumigo-ai-api`.
-2. Open **Edit code**.
-3. Replace the editor contents with the complete contents of `worker/index.js` from this repository.
-4. Choose **Deploy** and wait for the deployment confirmation.
-5. Keep the existing Worker name, URL, secrets, and variables unchanged.
-
-If the dashboard offers a code editor preview, make sure the complete file is pasted before deploying. Do not share secret values in chat or screenshots.
-
-## Current API
-
-Send a POST request to `/api/chat` with JSON containing:
-- `message`: the newest user message (1–4000 characters).
-- `history`: up to 10 earlier user/assistant messages from the current browser session.
-- `turnstileToken`: a fresh Turnstile verification token.
-
-The Worker validates the history and sends it with the newest message to the AI. The browser keeps the recent conversation only in memory; refreshing or closing the tab starts a new conversation. No account-based or cross-device history exists yet.
-
-The response is `{ "answer": "..." }`.
-
-## Important before public launch
-
-- GitHub Pages hosts static files only; it cannot run this backend.
-- The Worker checks the allowed website origin and verifies Turnstile before calling the OpenAI Responses API.
-- Configure rate limiting and spending limits, monitor usage, and publish privacy/terms information before opening the chat widely.
-- User accounts, usage quotas, paid subscriptions, and payment processing are not implemented yet.
+## Behavior
+Email/password signup and login use Supabase Auth. The Worker verifies the user's access token. Supabase RPC enforces 10 AI requests per account per UTC day. Conversation history remains in the current browser tab only. Payments and persistent cross-device chat history are not implemented.
