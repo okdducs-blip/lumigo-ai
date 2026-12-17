@@ -51,3 +51,28 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     });
   });
 }
+
+
+// LumiGo Agent Team beta: one authenticated AI request orchestrated with specialist-role instructions.
+// No external action is executed from this preview.
+const agentRunButton=$("agent-run"),agentTaskInput=$("agent-task"),agentResult=$("agent-result");
+if(agentRunButton&&agentTaskInput&&agentResult){
+ agentRunButton.addEventListener("click",async()=>{
+  const task=agentTaskInput.value.trim();
+  if(!task){agentResult.hidden=false;agentResult.textContent="Hãy mô tả nhiệm vụ trước.";return}
+  if(!session){agentResult.hidden=false;agentResult.textContent="Hãy đăng nhập để sử dụng Agent Team.";return}
+  if(!turnstileToken){agentResult.hidden=false;agentResult.textContent="Đang chờ xác minh bảo mật. Hoàn thành xác minh ở khu vực trò chuyện rồi thử lại.";return}
+  if(busy)return;
+  busy=true;agentRunButton.disabled=true;agentResult.hidden=false;agentResult.textContent="Đội Agent đang phân tích nhiệm vụ...";
+  updateUI();
+  const instruction="Bạn là bộ điều phối LumiGo Agent Team. Hãy xử lý yêu cầu bằng cách mô phỏng quy trình phối hợp có cấu trúc giữa 4 vai trò: (1) Research Agent xác định mục tiêu, đối tượng và giả định; (2) Marketing Agent đề xuất thông điệp/kênh/nội dung; (3) Sales Agent đề xuất bước chuyển đổi và chăm sóc; (4) Reviewer kiểm tra rủi ro, tính khả thi và thiếu sót. Trả lời bằng ngôn ngữ người dùng. Nêu rõ giả định, chia kết quả theo từng Agent, sau đó đưa kế hoạch tổng hợp và các bước tiếp theo. Đây là bản thử nghiệm một lượt AI có hướng dẫn theo vai trò, không tuyên bố các Agent độc lập đã tự chạy. Không thực hiện hành động bên ngoài. Mọi đăng bài, gửi tin, gửi email, mua quảng cáo hoặc chi tiền chỉ được đề xuất để người dùng duyệt.";
+  try{
+   const response=await fetch(LUMIGO_API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({message:instruction+"\n\nNHIỆM VỤ NGƯỜI DÙNG:\n"+task,history:[],turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value})});
+   const data=await response.json();
+   if(typeof data.remaining==="number")remainingToday=data.remaining;
+   if(!response.ok)throw new Error(data.error||"Không thể chạy Agent Team.");
+   agentResult.textContent=data.answer||"Chưa nhận được kết quả.";
+  }catch(error){agentResult.textContent=error.message||"Có lỗi khi chạy Agent Team."}
+  finally{busy=false;turnstileToken="";if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);agentRunButton.disabled=false;updateUI()}
+ });
+}
