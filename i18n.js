@@ -140,18 +140,6 @@ fr:{"＋ Thêm ảnh":"＋ Ajouter une image","Phân tích ảnh: chọn GPT-6.1
 for(const [lang,dict] of Object.entries(IMAGE_CHAT_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
 
-const VOICE_UI_TRANSLATIONS={
-en:{"🎙️ Nhập bằng giọng nói":"🎙️ Speak to type","🔊 Đọc câu trả lời":"🔊 Read answer"},
-zh:{"🎙️ Nhập bằng giọng nói":"🎙️ 语音输入","🔊 Đọc câu trả lời":"🔊 朗读回答"},
-ja:{"🎙️ Nhập bằng giọng nói":"🎙️ 音声入力","🔊 Đọc câu trả lời":"🔊 回答を読み上げる"},
-ko:{"🎙️ Nhập bằng giọng nói":"🎙️ 음성 입력","🔊 Đọc câu trả lời":"🔊 답변 읽기"},
-th:{"🎙️ Nhập bằng giọng nói":"🎙️ พิมพ์ด้วยเสียง","🔊 Đọc câu trả lời":"🔊 อ่านคำตอบ"},
-es:{"🎙️ Nhập bằng giọng nói":"🎙️ Dictar mensaje","🔊 Đọc câu trả lời":"🔊 Leer respuesta"},
-fr:{"🎙️ Nhập bằng giọng nói":"🎙️ Dicter le message","🔊 Đọc câu trả lời":"🔊 Lire la réponse"}
-};
-for(const [lang,dict] of Object.entries(VOICE_UI_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
-
-
 const IMAGE_UI_TRANSLATIONS={
 en:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"Your image is sent to the AI provider only when you tap Send. Choose GPT-6.1 Terra or GPT-6.3 Astra · up to 4 MB.","Ảnh đã được chọn. Ảnh sẽ được gửi tới nhà cung cấp AI khi bạn bấm Gửi.":"Image selected. It will be sent to the AI provider when you tap Send.","Ảnh chỉ hỗ trợ JPG, PNG hoặc WebP. Ảnh HEIC cần chuyển sang JPG trước.":"Only JPG, PNG, or WebP images are supported. Convert HEIC images to JPG first.","Ảnh quá lớn. Hãy chọn ảnh tối đa 4 MB.":"Image is too large. Choose an image up to 4 MB.","Đã gửi một hình ảnh.":"An image was sent.","Không đọc được ảnh.":"Could not read the image.","Không đọc được ảnh trên thiết bị.":"Could not read the image on this device."},
 zh:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"只有点击发送后，图片才会发送给 AI 服务商。请选择 GPT-6.1 Terra 或 GPT-6.3 Astra · 最大 4 MB。","Ảnh đã được chọn. Ảnh sẽ được gửi tới nhà cung cấp AI khi bạn bấm Gửi.":"图片已选择。点击发送后将发送给 AI 服务商。","Ảnh chỉ hỗ trợ JPG, PNG hoặc WebP. Ảnh HEIC cần chuyển sang JPG trước.":"仅支持 JPG、PNG 或 WebP 图片。请先将 HEIC 转换为 JPG。","Ảnh quá lớn. Hãy chọn ảnh tối đa 4 MB.":"图片过大。请选择不超过 4 MB 的图片。","Đã gửi một hình ảnh.":"已发送一张图片。","Không đọc được ảnh.":"无法读取图片。","Không đọc được ảnh trên thiết bị.":"无法在此设备上读取图片。"},
