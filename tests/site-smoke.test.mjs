@@ -179,3 +179,30 @@ test("local security scanner and quantum-inspired optimizer are wired without re
   assert.match(tools, /export function optimizeSchedule/);
   assert.doesNotMatch(tools, /fetch\s*\(/, "local tools must not upload source or task data");
 });
+
+test("account password recovery has request, recovery-session and password-update paths", () => {
+  assert.match(html, /id="forgot-password-button"/);
+  assert.match(html, /id="save-new-password-button"/);
+  assert.match(app, /auth\.resetPasswordForEmail\(e,\{redirectTo:/);
+  assert.match(app, /event==="PASSWORD_RECOVERY"/);
+  assert.match(app, /auth\.updateUser\(\{password:p\}\)/);
+  assert.match(app, /passwordRecoveryMode=true/);
+  assert.match(app, /passwordRecoveryMode=false/);
+  assert.match(app, /forgot-password-button/);
+  assert.match(app, /save-new-password-button/);
+});
+test("password recovery messages are translated for all seven non-Vietnamese locales", () => {
+  const start = i18n.indexOf("const PASSWORD_RECOVERY_TRANSLATIONS=");
+  const end = i18n.indexOf("function translateValue", start);
+  assert.ok(start >= 0 && end > start);
+  const block = i18n.slice(start, end);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const localeStart = block.indexOf(locale + ":{");
+    assert.ok(localeStart >= 0, "Missing password recovery translations for " + locale);
+    const localeEnd = block.indexOf("\n},", localeStart);
+    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
+    for (const phrase of ["Quên mật khẩu?","Đặt lại mật khẩu","Mật khẩu mới · ít nhất 8 ký tự","Đang cập nhật mật khẩu..."]) {
+      assert.ok(localeBlock.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
+    }
+  }
+});
