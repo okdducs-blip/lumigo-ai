@@ -397,3 +397,15 @@ test("daily quota display is refreshed from the signed-in user's RLS-protected u
   assert.match(app, /refreshQuotaForSession\(result\.data\.session\)/);
   assert.match(app, /if\(s\)refreshQuotaForSession\(s\)/);
 });
+
+test("image model preflight warning is localized in every supported language", () => {
+  const start=i18n.indexOf("const IMAGE_MODEL_GUARD_TRANSLATIONS=");
+  const end=i18n.indexOf("function translateValue",start);
+  assert.ok(start>=0&&end>start);
+  const block=i18n.slice(start,end);
+  const phrase="Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.";
+  for(const locale of ["en","zh","ja","ko","th","es","fr"]){
+    const localeStart=block.indexOf(locale+":{" + JSON.stringify(phrase) + ":");
+    assert.ok(localeStart>=0,"Missing image model warning translation for "+locale);
+  }
+});
