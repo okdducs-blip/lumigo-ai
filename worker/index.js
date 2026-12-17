@@ -13,14 +13,15 @@ export default {
   if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!supabasePublishableKey||!supabaseSecretKey)return json({error:"AI/account service is not fully configured."},503,cors);
   const auth=request.headers.get("Authorization")||"";
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
-  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>65536)return json({error:"Request body is too large."},413,cors);
-   let rawBody,body;try{rawBody=await request.text();if(new TextEncoder().encode(rawBody).byteLength>65536)return json({error:"Request body is too large."},413,cors);body=JSON.parse(rawBody)}catch{return json({error:"Invalid JSON body."},400,cors)}
+  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>6000000)return json({error:"Request body is too large. Images are limited to 4 MB."},413,cors);
+   let rawBody,body;try{rawBody=await request.text();if(new TextEncoder().encode(rawBody).byteLength>6000000)return json({error:"Request body is too large. Images are limited to 4 MB."},413,cors);body=JSON.parse(rawBody)}catch{return json({error:"Invalid JSON body."},400,cors)}
    if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"JSON body must be an object."},400,cors)
   const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"";
   const requestedModel=typeof body.model==="string"&&body.model.trim()?body.model.trim():(env.OPENAI_MODEL||"gpt-6-luna");
   const model=allowedModel(requestedModel);
   if(!model)return json({error:"Unsupported AI model."},400,cors);
   const locale=normalizeLocale(body.locale);
+  const imageData=body.image===undefined?null:validateImage(body.image);\n  if(body.image!==undefined&&!imageData)return json({error:"Invalid image. Use a PNG, JPEG or WebP image no larger than 4 MB."},400,cors);\n  if(imageData&&!["gpt-6.1-terra","gpt-6.3-astra"].includes(model))return json({error:"Image analysis requires GPT-6.1 Terra or GPT-6.3 Astra. Select one of these models and try again."},400,cors);
   if(!message||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
   if(body.history!==undefined&&!Array.isArray(body.history))return json({error:"Conversation history must be an array."},400,cors);
@@ -46,7 +47,7 @@ export default {
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
+   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
    const data=await ai.json();
    if(!ai.ok){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI provider could not complete the request. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
    const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
@@ -74,6 +75,15 @@ async function releaseQuota(base,env,reservation){
   const result=await response.json();
   return result?.refunded===true?result:null;
  }catch{return null}
+}
+
+function validateImage(value){
+ if(!value||typeof value!=="object"||Array.isArray(value)||typeof value.dataUrl!=="string")return null;
+ const match=value.dataUrl.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+ if(!match)return null;
+ const payload=match[2];
+ if(payload.length<4||payload.length%4!==0||Math.floor(payload.length*3/4)>4194304)return null;
+ return value.dataUrl;
 }
 function allowedModel(value){return new Set(["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"]).has(value)?value:null;}
 function normalizeLocale(value){return new Set(["vi","en","zh","ja","ko","th","es","fr"]).has(value)?value:"vi";}
