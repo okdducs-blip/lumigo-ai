@@ -183,7 +183,7 @@ ja:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm than
 ko:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"음성 인식은 브라우저 서비스를 사용하며 오디오는 LumiGo 서버로 전송되지 않습니다."},
 th:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"การรู้จำเสียงใช้บริการของเบราว์เซอร์ และจะไม่ส่งเสียงไปยังเซิร์ฟเวอร์ LumiGo"},
 es:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"El reconocimiento de voz utiliza el servicio del navegador; el audio no se envía a los servidores de LumiGo."},
-fr:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi aux máy chủ LumiGo.":"La reconnaissance vocale utilise le service du navigateur ; l’audio n’est pas envoyé aux serveurs de LumiGo."}
+fr:{"Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.":"La reconnaissance vocale utilise le service du navigateur ; l’audio n’est pas envoyé aux serveurs de LumiGo."}
 };
 for(const [lang,dict] of Object.entries(VOICE_PRIVACY_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
