@@ -13,7 +13,7 @@ export default {
    let rawBody,body;try{rawBody=await request.text();if(new TextEncoder().encode(rawBody).byteLength>65536)return json({error:"Request body is too large."},413,cors);body=JSON.parse(rawBody)}catch{return json({error:"Invalid JSON body."},400,cors)}
    if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"JSON body must be an object."},400,cors)
   const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"";
-  const requestedModel=typeof body.model==="string"?body.model:"gpt-6-luna";
+  const requestedModel=typeof body.model==="string"&&body.model.trim()?body.model.trim():(env.OPENAI_MODEL||"gpt-6-luna");
   const model=allowedModel(requestedModel);
   if(!model)return json({error:"Unsupported AI model."},400,cors);
   const locale=normalizeLocale(body.locale);
