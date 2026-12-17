@@ -8,13 +8,13 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 - The frontend points to a Cloudflare Worker endpoint; the Worker source validates Supabase sessions, Turnstile tokens and daily quota. The Worker now accepts modern Supabase publishable/secret keys (with legacy-key fallback) and bounds upstream request timeouts. Live Worker runtime configuration and provider availability still require a real end-to-end check.
 - Cloudflare Turnstile provides an anti-abuse check.
 - The Worker is configured to call the OpenAI Responses API using an allowlist of model IDs; a successful mock test does not prove the configured provider model is enabled for the deployed account.
-- Supabase enforces a limit of 10 AI requests per account per UTC day.
+- Supabase enforces a limit of 10 AI requests per account per UTC day. After sign-in, the UI reads the current account's usage row through its own RLS-protected SELECT policy.
 - A reserved daily use is refunded when the AI provider fails or returns an empty response, when the refund RPC succeeds.
 - The Agent Team preview uses one AI request with a structured multi-role instruction; it is not a set of independent agents.
 
 ## Not yet implemented
 - Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
-- Passkey sign-in and registration are implemented using Supabase Auth's experimental WebAuthn API (Supabase JS 2.105.0). On iPhone, the user can save the passkey in iCloud Keychain. Enable it in Supabase Auth → Passkeys; `.github/workflows/configure-passkeys.yml` configures the GitHub Pages relying-party domain when the repository secret `SUPABASE_ACCESS_TOKEN` is present. The workflow skips safely when that secret is absent.
+- Passkey sign-in and registration are wired using Supabase Auth's experimental WebAuthn API (Supabase JS 2.105.0), but the UI remains disabled until the Supabase Auth Passkeys setting and GitHub Pages relying-party domain are verified. `.github/workflows/configure-passkeys.yml` requires the repository secret `SUPABASE_ACCESS_TOKEN`; the latest workflow skipped the configuration step because that secret is absent. After enabling, iPhone users can save a passkey in iCloud Keychain.
 - Browser speech playback is available when the device supports Speech Synthesis; speech-to-text is enabled only when the browser exposes the Web Speech Recognition API. These browser features are not a cloud voice model, and recognition behavior depends on the browser/OS.
 - Image analysis accepts JPG, PNG and WebP files up to 4 MB and is enabled only with GPT-6.1 Terra or GPT-6.3 Astra. Images are sent to the AI provider only after the user presses Send and are not retained in chat history by the frontend. Provider-side handling follows the provider's terms and data controls.
 - Persistent chat history across browser sessions/devices.
@@ -44,4 +44,6 @@ The GitHub Actions workflow checks JavaScript syntax and runs Worker, site-smoke
 - **Safe AI Scanner (local beta):** static pattern checks run in the browser; source text is not uploaded. It is not a full security audit.
 - **Quantum-inspired Optimizer (local beta):** priority-first greedy scheduling runs in the browser; it does not use quantum hardware.
 - **Multi-Agent Hub:** remains a single-request role-guided planning preview, not independent autonomous agents.
-- Voice/vision, private cloud/local model hosting, and Bio-Tech/Neural integrations remain roadmap items pending provider, deployment, consent, and security work.
+- **Non-Textual AI (browser voice + image vision beta):** browser-based speech input/playback is available when supported; JPG/PNG/WebP image analysis (up to 4 MB) is routed to GPT-6.1 Terra or GPT-6.3 Astra. Video generation and advanced cloud audio remain in development.
+- **Sovereign Cloud / Local AI:** roadmap pending infrastructure, deployment and data-governance work.
+- **Bio-Tech & Neural API:** research direction only; no live biological/neural data integrations or medical diagnosis.
