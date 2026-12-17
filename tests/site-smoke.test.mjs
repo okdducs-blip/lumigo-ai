@@ -146,10 +146,14 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
-  assert.ok(html.includes("styles.css?v=96"));
-  assert.ok(html.includes("i18n.js?v=104"));
-  assert.match(sw, /lumigo-shell-v52/);
-  assert.ok(html.includes("app.js?v=108"));
+  const htmlAssets = [...html.matchAll(/(?:src|href)="([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
+  const shellAssets = [...sw.matchAll(/"\\.\\/([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
+  for (const asset of ["styles.css","i18n.js","app.js"]) {
+    const htmlRef = htmlAssets.find(value => value.startsWith(asset + "?v="));
+    assert.ok(htmlRef, "Missing cache-busted HTML asset " + asset);
+    assert.ok(shellAssets.includes(htmlRef), "Service worker must cache the exact HTML asset " + htmlRef);
+  }
+  assert.match(sw, /const CACHE_NAME = "lumigo-shell-v\\d+"/);
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -358,4 +362,29 @@ test("Passkey actions remain disabled until Supabase WebAuthn configuration is v
   assert.match(app, /passkeyAuthButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
   assert.match(app, /registerPasskeyButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
   assert.match(html, /Passkey · iCloud Keychain · Sắp hỗ trợ/);
+});
+
+test("session changes invalidate pending chat and Agent cleanup", () => {
+  assert.match(app, /sessionEpoch\+\+;busy=false;turnstileToken=""/);
+  assert.match(app, /const requestSession=session,requestEpoch=sessionEpoch/);
+  assert.match(app, /if\(requestEpoch===sessionEpoch&&requestSession\.user\?\.id===session\?\.user\?\.id\)\{busy=false/);
+  assert.equal((app.match(/finally\{if\(requestEpoch===sessionEpoch&&requestSession\.user\?\.id===session\?\.user\?\.id\)/g)||[]).length, 2);
+});
+test("homepage has canonical, indexability and social sharing metadata", () => {
+  assert.match(html, /<link rel="canonical" href="https:\/\/okdducs-blip\.github\.io\/lumigo-ai\/">/);
+  assert.match(html, /<meta name="robots" content="index,follow(?:,max-image-preview:large)?">/);
+  for (const key of ["og:type","og:site_name","og:title","og:description","og:url"]) assert.ok(html.includes('property="' + key + '"'), "Missing " + key);
+  assert.match(html, /<meta name="twitter:card" content="summary">/);
+});
+test("user-controlled chat and local scanner output are rendered as text, not HTML", async () => {
+  assert.match(app, /bubble\.textContent=text/);
+  assert.doesNotMatch(app, /bubble\.innerHTML\s*=/);
+  const tools = await readFile(new URL("../advanced-tools.mjs", import.meta.url), "utf8");
+  assert.match(tools, /el\.textContent=text/);
+  assert.doesNotMatch(tools, /results?\.innerHTML\s*=/);
+});
+test("mobile header has a compact grid and respects reduced-motion settings", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.site-header\s*\{[^}]*display:grid/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
