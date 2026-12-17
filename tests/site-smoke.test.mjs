@@ -77,7 +77,7 @@ test("account controls have distinct actions and iPhone-friendly input semantics
   assert.match(app, /auth\.signInWithPassword\(\{email:e,password:p\}\)/);
   assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","new-password"\)/);
   assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","current-password"\)/);
-  assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\);if\(event==="SIGNED_IN"/);
+  assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\);if\(event==="PASSWORD_RECOVERY"/);\n  assert.match(app, /else if\(event==="SIGNED_IN"/);
   assert.match(html, /id="auth-email"[^>]*required/);
   assert.match(html, /id="auth-password"[^>]*required/);
 });
@@ -131,7 +131,7 @@ test("clears private in-memory conversation when the authenticated user changes"
 });
 test("clears the previous account chat when signing out", () => {
   assert.ok(app.includes("function clearConversation(){conversation.length=0;while(messages&&messages.children.length>1)messages.removeChild(messages.lastElementChild)}"));
-  assert.ok(app.includes('setSession(null);remainingToday=null;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
+  assert.ok(app.includes('setSession(null);remainingToday=null;passwordRecoveryMode=false;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
   assert.ok(app.includes('else if(event==="SIGNED_OUT"){clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
 });
 
