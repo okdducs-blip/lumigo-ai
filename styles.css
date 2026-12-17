@@ -368,3 +368,5 @@ html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 .chat-image-label:hover{border-color:var(--blue)}
 .chat-attachment span{font-size:.78rem;color:var(--muted);line-height:1.45}
 .chat-image-label[aria-disabled="true"]{opacity:.5;pointer-events:none}
+
+.voice-privacy{display:block;flex-basis:100%;font-size:.75rem;color:var(--muted);line-height:1.45;margin-top:2px}
