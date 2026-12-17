@@ -23,6 +23,16 @@ jobs:
         run: |
           node --check worker/index.js
           node --test worker/index.test.mjs
+  health-check:
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the currently deployed Worker health endpoint
+        run: |
+          response=$(curl --fail --silent --show-error --retry 3 --retry-delay 2 --retry-connrefused https://lumigo-ai-api.okdducs.workers.dev/health)
+          echo "$response"
+          echo "$response" | grep -q '"status":"ok"'
   preflight:
     runs-on: ubuntu-latest
     outputs:
