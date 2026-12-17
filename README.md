@@ -1,20 +1,37 @@
 # LumiGo AI
 
-A responsive landing page for LumiGo AI, using a clean white, blue and gold visual identity.
+LumiGo is a multilingual AI assistant web app in beta, built with a responsive white, blue and gold interface.
 
-## Current status
-- Responsive Vietnamese landing page.
-- CSS robot mascot illustration.
-- Feature and introduction sections.
-- GitHub Pages deployment workflow.
+## What is currently connected
+- GitHub Pages hosts the web application.
+- Supabase Auth supports email/password sign-up and sign-in.
+- A Cloudflare Worker protects the AI API and verifies the Supabase session.
+- Cloudflare Turnstile provides an anti-abuse check.
+- The Worker calls the OpenAI Responses API using one of the configured GPT-6 model IDs.
+- Supabase enforces a limit of 10 AI requests per account per UTC day.
+- A reserved daily use is refunded when the AI provider fails or returns an empty response, when the refund RPC succeeds.
+- The Agent Team preview uses one AI request with a structured multi-role instruction; it is not a set of independent agents.
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages** in this repository.
-2. Set the build and deployment source to **GitHub Actions**.
-3. Push to `main` or manually run the **Deploy LumiGo AI to GitHub Pages** workflow.
+## Not yet implemented
+- Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
+- Persistent chat history across browser sessions/devices.
+- Payments, subscriptions, invoices, refunds and transaction reconciliation.
+- Actual video generation. The Video AI area is a UI preview only.
+- Independent multi-agent orchestration and external tool execution.
 
-## Important
-The current site is a landing page only. The AI chat, user accounts, subscriptions, payments and email collection are not connected yet. Do not enter API secrets in frontend files. A secure backend and configured provider accounts are required before accepting users or payments.
+Do not market unavailable features as live. Do not accept payments until billing, entitlements, support and refund flows are implemented and tested.
 
-## AI chat backend
-A Cloudflare Worker backend scaffold is in `worker/index.js`. Setup instructions are in [worker/README.md](worker/README.md). The public chat UI stays disabled until a Worker URL and Turnstile site key are configured in `app.js`. Never commit API keys or Turnstile secret keys.
+## Deploy
+1. Set GitHub Pages source to **GitHub Actions**.
+2. Push changes to `main` or manually run **Deploy LumiGo AI to GitHub Pages**.
+3. Check the Actions run's build and deploy jobs.
+
+## Security
+- Frontend Supabase publishable/anon key is public by design; protect data with RLS.
+- Never put Supabase service-role keys, OpenAI keys or Turnstile secret keys in frontend files or Git.
+- Configure secrets only in the relevant provider dashboard.
+- Run `supabase/schema.sql` in the Supabase SQL Editor when setting up or updating the database.
+- The Worker source is in `worker/index.js`; configuration notes are in [worker/README.md](worker/README.md).
+
+## Tests
+The GitHub Actions workflow checks JavaScript syntax and runs Worker regression tests with Node's built-in test runner. These tests do not replace real-device, provider-account or end-to-end payment testing.
