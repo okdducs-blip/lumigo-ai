@@ -211,6 +211,18 @@ fr:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · Trousseau iClou
 };
 for(const [lang,dict] of Object.entries(PASSKEY_STATUS_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const IMAGE_MODEL_GUARD_TRANSLATIONS={
+en:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"Image analysis requires GPT-6.1 Terra or GPT-6.3 Astra. Select one of these models."},
+zh:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"图片分析需要选择 GPT-6.1 Terra 或 GPT-6.3 Astra。"},
+ja:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"画像分析には GPT-6.1 Terra または GPT-6.3 Astra を選択してください。"},
+ko:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"이미지 분석에는 GPT-6.1 Terra 또는 GPT-6.3 Astra를 선택해야 합니다."},
+th:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"การวิเคราะห์ภาพต้องเลือก GPT-6.1 Terra หรือ GPT-6.3 Astra"},
+es:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"El análisis de imágenes requiere GPT-6.1 Terra o GPT-6.3 Astra."},
+fr:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"L’analyse d’images nécessite GPT-6.1 Terra ou GPT-6.3 Astra."}
+};
+for(const [lang,dict] of Object.entries(IMAGE_MODEL_GUARD_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
