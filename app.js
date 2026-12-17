@@ -1,5 +1,5 @@
 // LumiGo AI frontend configuration.
-// These are public configuration values, never secret keys.
+// Public values only. Never place secret keys in this file.
 const LUMIGO_API_URL = "https://lumigo-ai-api.okdducs.workers.dev";
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGzq3puagJKTQQHT";
 
@@ -9,9 +9,12 @@ const send = document.getElementById("chat-send");
 const messages = document.getElementById("chat-messages");
 const status = document.getElementById("chat-status");
 const turnstileContainer = document.getElementById("turnstile-container");
+
 let turnstileToken = "";
 let turnstileWidgetId = null;
 let busy = false;
+// Conversation context is kept in this browser tab for the current session.
+const conversation = [];
 
 function addMessage(text, who) {
   const row = document.createElement("div");
@@ -51,6 +54,10 @@ if (configured()) {
   script.async = true;
   script.defer = true;
   script.onload = () => {
+    if (!window.turnstile) {
+      status.textContent = "Không tải được xác minh bảo mật. Hãy tải lại trang.";
+      return;
+    }
     turnstileWidgetId = window.turnstile.render(turnstileContainer, {
       sitekey: TURNSTILE_SITE_KEY,
       callback: token => { turnstileToken = token; updateReady(); },
@@ -58,6 +65,9 @@ if (configured()) {
       "error-callback": () => { turnstileToken = ""; updateReady(); }
     });
     updateReady();
+  };
+  script.onerror = () => {
+    status.textContent = "Không tải được xác minh bảo mật. Hãy tải lại trang.";
   };
   document.head.appendChild(script);
 } else {
@@ -69,25 +79,46 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   const message = input.value.trim();
   if (!message || busy || !configured() || !turnstileToken) return;
+
   addMessage(message, "user");
   input.value = "";
   busy = true;
   updateReady();
+
   try {
     const response = await fetch(LUMIGO_API_URL.replace(/\/$/, "") + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, turnstileToken })
+      body: JSON.stringify({
+        message,
+        history: conversation.slice(-10),
+        turnstileToken
+      })
     });
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Máy chủ trả về dữ liệu không hợp lệ. Hãy thử lại.");
+    }
     if (!response.ok) throw new Error(data.error || "Không thể kết nối LumiGo lúc này.");
-    addMessage(data.answer || "LumiGo chưa có câu trả lời.", "assistant");
+
+    const answer = data.answer || "LumiGo chưa có câu trả lời.";
+    addMessage(answer, "assistant");
+    conversation.push(
+      { role: "user", content: message },
+      { role: "assistant", content: answer }
+    );
+    // Keep only the most recent five exchanges in this browser session.
+    if (conversation.length > 10) conversation.splice(0, conversation.length - 10);
   } catch (error) {
     addMessage(error.message || "Có lỗi kết nối. Vui lòng thử lại.", "assistant");
   } finally {
     busy = false;
     turnstileToken = "";
-    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+    if (window.turnstile && turnstileWidgetId !== null) {
+      window.turnstile.reset(turnstileWidgetId);
+    }
     updateReady();
   }
 });
