@@ -13,9 +13,9 @@ concurrency:
   group: cloudflare-worker-production
   cancel-in-progress: true
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,15 +23,34 @@ jobs:
         run: |
           node --check worker/index.js
           node --test worker/index.test.mjs
-      - name: Verify Cloudflare credentials are configured
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check Cloudflare deployment credentials
+        id: check
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ACCOUNT_ID" ]; then
-            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Actions repository secrets before deploying."
-            exit 1
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare deployment credentials are present."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Worker deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Actions repository secrets."
+            echo "### Cloudflare deployment skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable automatic Worker deployment." >> "$GITHUB_STEP_SUMMARY"
           fi
+  deploy:
+    needs: [test, preflight]
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v4
         with:
