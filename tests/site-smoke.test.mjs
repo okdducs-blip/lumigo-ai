@@ -120,7 +120,7 @@ test("session refresh always clears its timeout and logout reports Supabase fail
 
 
 test("clears the previous account chat when signing out", () => {
-  assert.match(app, /function clearConversation\\(\\)\\{conversation\\.length=0;while\\(messages&&messages\\.children\\.length>1\\)messages\\.removeChild\\(messages\\.lastElementChild\\)\\}/);
-  assert.match(app, /session=null;remainingToday=null;clearConversation\\(\\);accountStatus\\.textContent="Đã đăng xuất\\."/);
-  assert.match(app, /else if\\(event==="SIGNED_OUT"\\)\\{clearConversation\\(\\);accountStatus\\.textContent="Đã đăng xuất\\."\\}/);
+  assert.ok(app.includes("function clearConversation(){conversation.length=0;while(messages&&messages.children.length>1)messages.removeChild(messages.lastElementChild)}"));
+  assert.ok(app.includes('session=null;remainingToday=null;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
+  assert.ok(app.includes('else if(event==="SIGNED_OUT"){clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
 });
