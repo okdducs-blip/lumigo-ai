@@ -150,3 +150,14 @@ test("Advanced Intelligence copy is translated for all supported languages", () 
     }
   }
 });
+
+test("local security scanner and quantum-inspired optimizer are wired without remote source upload", async () => {
+  assert.match(html, /id="security-scan"/);
+  assert.match(html, /id="optimizer-run"/);
+  assert.match(html, /type="module" src="advanced-tools\.mjs\?v=1"/);
+  assert.match(sw, /advanced-tools\.mjs\?v=1/);
+  const tools = await readFile(new URL("../advanced-tools.mjs", import.meta.url), "utf8");
+  assert.match(tools, /export function scanSource/);
+  assert.match(tools, /export function optimizeSchedule/);
+  assert.doesNotMatch(tools, /fetch\s*\(/, "local tools must not upload source or task data");
+});

@@ -35,3 +35,9 @@ Do not market unavailable features as live. Do not accept payments until billing
 
 ## Tests
 The GitHub Actions workflow checks JavaScript syntax and runs Worker regression tests with Node's built-in test runner. These tests do not replace real-device, provider-account or end-to-end payment testing.
+
+## Advanced Intelligence implementation status
+- **Safe AI Scanner (local beta):** static pattern checks run in the browser; source text is not uploaded. It is not a full security audit.
+- **Quantum-inspired Optimizer (local beta):** priority-first greedy scheduling runs in the browser; it does not use quantum hardware.
+- **Multi-Agent Hub:** remains a single-request role-guided planning preview, not independent autonomous agents.
+- Voice/vision, private cloud/local model hosting, and Bio-Tech/Neural integrations remain roadmap items pending provider, deployment, consent, and security work.

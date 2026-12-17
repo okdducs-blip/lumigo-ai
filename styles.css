@@ -333,3 +333,19 @@ html[data-theme="dark"] .advanced-disclaimer{background:#302b20;color:#f0d99c}
 @media(max-width:850px){.advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.advanced-section{padding-top:60px;padding-bottom:62px}.advanced-grid{grid-template-columns:1fr;gap:12px}.advanced-card{padding:19px}.advanced-lead{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.advanced-card{transition:none}.advanced-card:hover{transform:none}}
+
+.advanced-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.advanced-tool-card{min-width:0;padding:24px;border:1px solid #dce8f5;border-radius:20px;background:#fff;box-shadow:0 12px 34px rgba(22,74,125,.05)}
+.advanced-tool-heading{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.advanced-tool-heading h3{margin:0 0 5px;color:var(--navy);font:800 18px/1.4 Manrope,sans-serif}
+.advanced-tool-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.advanced-tool-card textarea,.advanced-tool-card input{display:block;width:100%;box-sizing:border-box;border:1px solid #d8e4f0;border-radius:12px;padding:12px;background:#fbfdff;color:#193451;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.advanced-tool-card input{max-width:180px;font:inherit}
+.advanced-tool-card .studio-button{margin-top:12px}
+.advanced-output{margin-top:14px;padding:14px;border-radius:12px;background:#f3f8fd;color:#183655;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.advanced-output .finding-high{color:#a52e36;font-weight:800}.advanced-output .finding-medium{color:#986317;font-weight:800}.advanced-output .finding-info{color:#27669b;font-weight:800}
+html[data-theme="dark"] .advanced-tool-card{background:#192638;border-color:#30445b}
+html[data-theme="dark"] .advanced-tool-heading h3{color:#e4efff}
+html[data-theme="dark"] .advanced-tool-card textarea,html[data-theme="dark"] .advanced-tool-card input{background:#111c2a;color:#e4efff;border-color:#40546c}
+html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
+@media(max-width:760px){.advanced-tools{grid-template-columns:1fr}.advanced-tool-card{padding:18px}}
