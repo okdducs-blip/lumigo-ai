@@ -1,6 +1,6 @@
 // LumiGo AI frontend configuration.
 // These are public configuration values, never secret keys.
-const LUMIGO_API_URL = "PASTE_CLOUDFLARE_WORKER_URL_HERE";
+const LUMIGO_API_URL = "https://lumigo-ai-api.okdducs.workers.dev";
 const TURNSTILE_SITE_KEY = "PASTE_TURNSTILE_SITE_KEY_HERE";
 
 const form = document.getElementById("chat-form");
