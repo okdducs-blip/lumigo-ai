@@ -147,7 +147,7 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=96"));
-  assert.ok(html.includes("i18n.js?v=104"));
+  assert.ok(html.includes("i18n.js?v=105"));
   assert.match(sw, /lumigo-shell-v53/);
   assert.ok(html.includes("app.js?v=109"));
 });
@@ -365,4 +365,25 @@ test("Agent Team uses the captured account session and ignores stale results aft
   assert.match(app, /sendChatRequest\(\{message:instruction[\s\S]*?\},requestSession\)/);
   assert.match(app, /if\(requestEpoch!==sessionEpoch\|\|requestSession\.user\?\.id!==session\?\.user\?\.id\)return/);
   assert.match(app, /if\(!requestSession\?\.access_token\)\{agentResult\.hidden=false/);
+});
+
+test("chat requests bind to the initiating account and ignore stale responses after account switches", () => {
+  assert.match(app, /sessionEpoch=0/);
+  assert.match(app, /sessionEpoch\+\+/);
+  assert.match(app, /sendChatRequest\(payload,authSession=session\)/);
+  assert.match(app, /Authorization":"Bearer "\+authSession\.access_token/);
+  assert.match(app, /requestEpoch!==sessionEpoch\|\|requestSession\.user\?\.id!==session\?\.user\?\.id/);
+});
+test("image requests are rejected in the UI before submission when a non-vision model is selected", () => {
+  assert.match(app, /file&&!\["gpt-6\.1-terra","gpt-6\.3-astra"\]\.includes\(modelSelect\.value\)/);
+  assert.match(app, /Phân tích ảnh cần chọn GPT-6\.1 Terra hoặc GPT-6\.3 Astra\./);
+  assert.match(worker, /Image analysis requires GPT-6\.1 Terra or GPT-6\.3 Astra/);
+});
+test("homepage exposes canonical, crawler and social preview metadata", () => {
+  assert.match(html, /<title>LumiGo AI — Ý tưởng bắt đầu chuyển động<\/title>/);
+  assert.match(html, /name="description"/);
+  assert.match(html, /name="robots" content="index,follow/);
+  assert.match(html, /rel="canonical" href="https:\/\/okdducs-blip\.github\.io\/lumigo-ai\//);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /name="twitter:card"/);
 });
