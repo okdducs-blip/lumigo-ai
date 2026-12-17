@@ -92,6 +92,17 @@ for(const [lang,dict] of Object.entries(ACCENT_LABEL_TRANSLATIONS))Object.assign
 
 
 
+const READY_STATUS_TRANSLATIONS={
+en:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"Ready to send · up to 10 messages/day"},
+zh:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"可以发送请求 · 每天最多 10 次"},
+ja:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"送信準備完了 · 1日最大10回"},
+ko:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"요청 전송 준비 완료 · 하루 최대 10회"},
+th:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"พร้อมส่งคำขอ · สูงสุด 10 ครั้งต่อวัน"},
+es:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"Listo para enviar · hasta 10 mensajes al día"},
+fr:{"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày":"Prêt à envoyer · jusqu’à 10 messages par jour"}
+};
+for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
