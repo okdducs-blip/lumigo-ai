@@ -387,3 +387,13 @@ test("homepage exposes canonical, crawler and social preview metadata", () => {
   assert.match(html, /property="og:title"/);
   assert.match(html, /name="twitter:card"/);
 });
+
+test("daily quota display is refreshed from the signed-in user's RLS-protected usage row", () => {
+  assert.match(app, /async function refreshQuotaForSession\(snapshot=session\)/);
+  assert.match(app, /from\("daily_usage"\)\.select\("used"\)/);
+  assert.match(app, /eq\("user_id",userId\)\.eq\("usage_date",usageDate\)/);
+  assert.match(app, /maybeSingle\(\)/);
+  assert.match(app, /epoch!==sessionEpoch\|\|session\?\.user\?\.id!==userId/);
+  assert.match(app, /refreshQuotaForSession\(result\.data\.session\)/);
+  assert.match(app, /if\(s\)refreshQuotaForSession\(s\)/);
+});
