@@ -361,3 +361,10 @@ html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 .voice-controls button{border:1px solid var(--line,#dce8f5);border-radius:999px;background:var(--paper,#fff);color:var(--navy,#12345b);font:inherit;font-size:.82rem;font-weight:600;padding:9px 13px;cursor:pointer}
 .voice-controls button:disabled{opacity:.45;cursor:not-allowed}
 .voice-controls span{flex:1 1 100%;font-size:.78rem;color:var(--muted,#65758b)}
+
+
+.chat-attachment{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.chat-image-label{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#dce7f3);border-radius:999px;padding:8px 14px;color:var(--blue);font-size:.88rem;font-weight:650;cursor:pointer;background:var(--surface,#fff)}
+.chat-image-label:hover{border-color:var(--blue)}
+.chat-attachment span{font-size:.78rem;color:var(--muted);line-height:1.45}
+.chat-image-label[aria-disabled="true"]{opacity:.5;pointer-events:none}
