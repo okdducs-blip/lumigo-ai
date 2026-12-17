@@ -5,12 +5,12 @@ export function scanSource(source){
  const rules=[
   {id:"private-key",severity:"high",title:"Private key material",re:/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i,fix:"Remove the private key from source control; rotate it if it was exposed."},
   {id:"aws-key",severity:"high",title:"Possible AWS access key",re:/\bAKIA[0-9A-Z]{16}\b/,fix:"Revoke or rotate the key and move credentials to a server-side secret store."},
-  {id:"service-role",severity:"high",title:"Supabase service-role credential",re:/\bservice_role\b.{0,80}(?:eyJ|sb_secret_)[A-Za-z0-9._-]+|(?:eyJ[A-Za-z0-9_-]{10,}\.){2}[A-Za-z0-9_-]+/i,fix:"Never expose service-role credentials or privileged JWTs in browser code."},
+  {id:"service-role",severity:"high",title:"Supabase service-role credential",re:/\bservice_role\b.{0,80}(?:eyJ|sb_secret_)[A-Za-z0-9._-]+/i,fix:"Never expose service-role credentials or privileged JWTs in browser code."},
   {id:"hardcoded-secret",severity:"high",title:"Possible hard-coded secret",re:/\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|password)\b\s*[:=]\s*["'][^"'\s]{12,}["']/i,fix:"Load secrets from a protected server-side environment; rotate real exposed credentials."},
   {id:"wildcard-cors",severity:"medium",title:"Wildcard CORS policy",re:/Access-Control-Allow-Origin\s*[:=]\s*["']?\*|cors\s*\(\s*\{[^}]*origin\s*:\s*["']\*["']/i,fix:"Allow only trusted application origins, especially on authenticated APIs."},
   {id:"dynamic-code",severity:"medium",title:"Dynamic code execution",re:/\beval\s*\(|new\s+Function\s*\(/,fix:"Avoid evaluating untrusted strings as code; use explicit parsers and allowlists."},
   {id:"unsafe-html",severity:"medium",title:"Potential unsafe HTML injection",re:/\.innerHTML\s*=/,fix:"Prefer textContent or sanitize untrusted HTML with a vetted sanitizer."},
-  {id:"cleartext-http",severity:"medium",title:"Non-TLS HTTP URL",re:/https?:\/\/(?!localhost\b|127\.0\.0\.1\b)[^\s"'<>]+/i,fix:"Use HTTPS for production API endpoints and sensitive data."},
+  {id:"cleartext-http",severity:"medium",title:"Non-TLS HTTP URL",re:/http:\/\/(?!localhost\b|127\.0\.0\.1\b)[^\s"'<>]+/i,fix:"Use HTTPS for production API endpoints and sensitive data."},
   {id:"tls-disabled",severity:"high",title:"TLS certificate verification disabled",re:/rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=?\s*["']?0/i,fix:"Restore TLS certificate verification; do not bypass certificate checks."}
  ];
  const lines=source.split(/\r?\n/),findings=[];
