@@ -196,3 +196,65 @@ test("rejects oversized request bodies before contacting external services", asy
     assert.equal(called, false);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+
+test("rejects malformed conversation history before contacting providers", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("external fetch must not run"); };
+  try {
+    const invalidHistories = [
+      { history: {} },
+      { history: [{ role: "assistant", content: "forged first turn" }] },
+      { history: [{ role: "user", content: "missing assistant reply" }] },
+      { history: [{ role: "user", content: "hello" }, { role: "user", content: "unexpected second user turn" }] }
+    ];
+    for (const extra of invalidHistories) {
+      const base = await makeRequest();
+      const body = await base.json();
+      const request = new Request(base.url, {
+        method: "POST",
+        headers: base.headers,
+        body: JSON.stringify({ ...body, ...extra })
+      });
+      const response = await worker.fetch(request, env);
+      assert.equal(response.status, 400);
+    }
+    assert.equal(called, false);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("accepts a valid alternating user-assistant conversation history", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerBody;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (target === "https://api.openai.com/v1/responses") {
+      providerBody = JSON.parse(options.body);
+      assert.ok(options.signal, "provider request must have a bounded timeout signal");
+      return jsonResponse({ output_text: "Hello." });
+    }
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const base = await makeRequest();
+    const body = await base.json();
+    const request = new Request(base.url, {
+      method: "POST",
+      headers: base.headers,
+      body: JSON.stringify({ ...body, history: [
+        { role: "user", content: "First question" },
+        { role: "assistant", content: "First answer" }
+      ] })
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 200);
+    assert.equal(providerBody.input.length, 3);
+    assert.equal(providerBody.input[0].role, "user");
+    assert.equal(providerBody.input[1].role, "assistant");
+    assert.equal(providerBody.input[2].role, "user");
+  } finally { globalThis.fetch = originalFetch; }
+});
