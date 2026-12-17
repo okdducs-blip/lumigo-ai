@@ -1,0 +1,12 @@
+name = "lumigo-ai-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-17"
+
+[vars]
+OPENAI_MODEL = "gpt-6-luna"
+ALLOWED_ORIGIN = "https://okdducs-blip.github.io"
+ALLOWED_HOSTNAME = "okdducs-blip.github.io"
+
+# Add secrets with: npx wrangler secret put OPENAI_API_KEY
+# Add secrets with: npx wrangler secret put TURNSTILE_SECRET_KEY
+# Never put secret values in this file or in GitHub.
