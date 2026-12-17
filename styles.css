@@ -156,3 +156,11 @@ footer>a:last-child{font-size:11px;color:#6d8298}
 @media(prefers-reduced-motion:reduce){.showcase-orb{animation:none}}
 
 .language-switch{display:flex;align-items:center;margin-left:auto;margin-right:14px}.language-switch select{max-width:150px;padding:9px 11px;border:1px solid #dce7f4;border-radius:12px;background:#fff;color:#18345c;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(35,75,130,.06)}@media(max-width:700px){.site-header{flex-wrap:wrap}.language-switch{margin-left:auto;margin-right:0}.site-header nav{order:3;width:100%;justify-content:center}.language-switch select{max-width:132px}}
+
+/* Mobile navigation: keep the main sections reachable on iPhone */
+@media(max-width:760px){
+ .site-header{height:auto;min-height:70px;display:flex;flex-wrap:wrap;align-items:center;padding:10px 18px;row-gap:8px}
+ .site-header nav{display:flex;order:3;width:100%;justify-content:space-around;gap:9px;padding:5px 0 2px}
+ .site-header nav a{font-size:10px;white-space:nowrap}
+ .language-switch{margin-left:auto;margin-right:8px}
+}
