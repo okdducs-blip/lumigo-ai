@@ -109,3 +109,11 @@ test("AI chat and Agent Team share a bounded request timeout", () => {
   assert.match(app, /finally\{clearTimeout\(timeout\)\}/);
   assert.equal((app.match(/await sendChatRequest\(/g)||[]).length, 2);
 });
+
+
+test("session refresh always clears its timeout and logout reports Supabase failures", () => {
+  assert.match(app, /let timeoutId;try\{const result=await Promise\.race\(/);
+  assert.match(app, /finally\{clearTimeout\(timeoutId\)\}updateUI\(\)\}/);
+  assert.match(app, /const result=await supabaseClient\.auth\.signOut\(\);if\(result\.error\)throw result\.error/);
+  assert.match(app, /Không đăng xuất được:/);
+});
