@@ -146,9 +146,9 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=95"));
-  assert.ok(html.includes("i18n.js?v=101"));
-  assert.match(sw, /lumigo-shell-v47/);
-  assert.ok(html.includes("app.js?v=105"));
+  assert.ok(html.includes("i18n.js?v=102"));
+  assert.match(sw, /lumigo-shell-v48/);
+  assert.ok(html.includes("app.js?v=106"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -288,4 +288,19 @@ test("image privacy notice is translated in all supported languages", () => {
     const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
     assert.ok(localeBlock.includes(JSON.stringify("Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.")));
   }
+});
+
+test("Non-Textual AI card accurately distinguishes shipped voice and vision from roadmap features", () => {
+  const start = html.indexOf("Non-Textual AI · Giọng nói & Thị giác");
+  assert.ok(start >= 0);
+  const card = html.slice(start - 180, start + 650);
+  assert.match(card, /advanced-status beta/);
+  assert.match(card, /đã hỗ trợ nhập giọng nói/i);
+  assert.match(card, /GPT-6\.1 Terra hoặc GPT-6\.3 Astra/);
+  assert.match(card, /Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển/);
+  const translationsStart = i18n.indexOf("const NON_TEXTUAL_BETA_TRANSLATIONS=");
+  const translationsEnd = i18n.indexOf("function translateValue", translationsStart);
+  assert.ok(translationsStart >= 0 && translationsEnd > translationsStart);
+  const block = i18n.slice(translationsStart, translationsEnd);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) assert.ok(block.includes(locale + ":{"));
 });
