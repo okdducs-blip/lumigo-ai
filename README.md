@@ -5,7 +5,7 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 ## What is currently connected
 - GitHub Pages hosts the web application.
 - Supabase Auth supports email/password sign-up and sign-in.
-- A Cloudflare Worker protects the AI API and verifies the Supabase session.
+- The frontend points to a Cloudflare Worker endpoint; the Worker source validates Supabase sessions, Turnstile tokens and daily quota. Live Worker runtime configuration and provider availability still require a real end-to-end check.
 - Cloudflare Turnstile provides an anti-abuse check.
 - The Worker is configured to call the OpenAI Responses API using an allowlist of model IDs; a successful mock test does not prove the configured provider model is enabled for the deployed account.
 - Supabase enforces a limit of 10 AI requests per account per UTC day.
@@ -34,7 +34,7 @@ Do not market unavailable features as live. Do not accept payments until billing
 - The Worker source is in `worker/index.js`; configuration notes are in [worker/README.md](worker/README.md).
 
 ## Tests
-The GitHub Actions workflow checks JavaScript syntax and runs Worker, site-smoke and local-tool regression tests with Node's built-in test runner. These automated tests do not verify the live Cloudflare Worker, live OpenAI model availability, email delivery, or real-device behavior. These tests do not replace real-device, provider-account or end-to-end payment testing.
+The GitHub Actions workflow checks JavaScript syntax and runs Worker, site-smoke and local-tool regression tests with Node's built-in test runner. These automated tests do not verify the live Cloudflare Worker, live OpenAI model availability, email delivery, real-device behavior or end-to-end payments.
 
 ## Advanced Intelligence implementation status
 - **Safe AI Scanner (local beta):** static pattern checks run in the browser; source text is not uploaded. It is not a full security audit.
