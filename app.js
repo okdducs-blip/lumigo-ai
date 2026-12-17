@@ -1,8 +1,8 @@
 // Public Supabase project settings only. Never put service_role or secret keys here.
 const LUMIGO_API_URL="https://lumigo-ai-api.okdducs.workers.dev";
 const TURNSTILE_SITE_KEY="0x4AAAAAAGzq3puagJKTQQHT";
-const SUPABASE_URL="PASTE_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="PASTE_SUPABASE_ANON_KEY";
+const SUPABASE_URL="https://gauuyudeklmpextbmqzz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_-peyA5QXy8P9C7Q1PryODA_QPdRe5ja";
 const $=id=>document.getElementById(id);
 const form=$("chat-form"),input=$("chat-input"),send=$("chat-send"),messages=$("chat-messages"),status=$("chat-status"),turnstileContainer=$("turnstile-container");
 const accountStatus=$("account-status"),email=$("auth-email"),password=$("auth-password");
