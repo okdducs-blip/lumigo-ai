@@ -163,6 +163,18 @@ fr:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. 
 };
 for(const [lang,dict] of Object.entries(IMAGE_UI_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const IMAGE_CHAT_RESET_TRANSLATIONS={
+en:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"Your image is sent to the AI provider only when you tap Send. Choose GPT-6.1 Terra or GPT-6.3 Astra · max 4 MB."},
+zh:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"只有点击发送后，图片才会发送给 AI 服务商。请选择 GPT-6.1 Terra 或 GPT-6.3 Astra · 最大 4 MB。"},
+ja:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"送信をタップしたときのみ画像がAIプロバイダーに送信されます。GPT-6.1 Terra または GPT-6.3 Astra を選択 · 最大 4 MB。"},
+ko:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"보내기를 누를 때만 이미지가 AI 제공업체로 전송됩니다. GPT-6.1 Terra 또는 GPT-6.3 Astra 선택 · 최대 4MB"},
+th:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"รูปภาพจะถูกส่งไปยังผู้ให้บริการ AI เมื่อคุณกดส่งเท่านั้น เลือก GPT-6.1 Terra หรือ GPT-6.3 Astra · สูงสุด 4 MB"},
+es:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"La imagen solo se envía al proveedor de IA al pulsar Enviar. Elige GPT-6.1 Terra o GPT-6.3 Astra · máx. 4 MB."},
+fr:{"Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.":"L’image est envoyée au fournisseur d’IA uniquement lorsque vous appuyez sur Envoyer. Choisissez GPT-6.1 Terra ou GPT-6.3 Astra · 4 Mo max."}
+};
+for(const [lang,dict] of Object.entries(IMAGE_CHAT_RESET_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
