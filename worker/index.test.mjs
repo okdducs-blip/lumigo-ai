@@ -334,3 +334,70 @@ test("exposes a minimal public health check without contacting upstream services
     globalThis.fetch = originalFetch;
   }
 });
+
+test("accepts a validated image with a vision-capable model and sends it as an input_image", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerBody;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (target === "https://api.openai.com/v1/responses") {
+      providerBody = JSON.parse(options.body);
+      return jsonResponse({ output_text: "The image contains a sample scene." });
+    }
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const base = await makeRequest();
+    const body = await base.json();
+    body.model = "gpt-6.1-terra";
+    body.message = "What is in this picture?";
+    body.image = { dataUrl: "data:image/png;base64,aGVsbG8=" };
+    const request = new Request(base.url, { method: "POST", headers: base.headers, body: JSON.stringify(body) });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 200);
+    assert.equal(providerBody.input.at(-1).role, "user");
+    assert.equal(providerBody.input.at(-1).content[0].type, "input_text");
+    assert.equal(providerBody.input.at(-1).content[1].type, "input_image");
+    assert.equal(providerBody.input.at(-1).content[1].image_url, body.image.dataUrl);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+test("rejects unsupported image data URLs before making external requests", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("external fetch must not run"); };
+  try {
+    const base = await makeRequest();
+    const body = await base.json();
+    body.model = "gpt-6.1-terra";
+    body.image = { dataUrl: "data:image/svg+xml;base64,PHN2Zz4=" };
+    const request = new Request(base.url, { method: "POST", headers: base.headers, body: JSON.stringify(body) });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /PNG, JPEG or WebP/);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+test("requires a vision-capable model when an image is attached", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("external fetch must not run"); };
+  try {
+    const base = await makeRequest();
+    const body = await base.json();
+    body.image = { dataUrl: "data:image/png;base64,aGVsbG8=" };
+    const request = new Request(base.url, { method: "POST", headers: base.headers, body: JSON.stringify(body) });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /Image analysis requires/);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
