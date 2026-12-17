@@ -70,6 +70,17 @@ fr:{"Xanh dương":"Bleu","Tím":"Violet","Xanh ngọc":"Turquoise","Cam":"Orang
 };
 for(const [lang,dict] of Object.entries(EXTRA_UI))Object.assign(NORMALIZED[lang],dict);
 
+const VIDEO_NOTICE_TRANSLATIONS={
+zh:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"此处仅为界面预览。尚未连接视频生成服务，因此不会产生费用，也无法生成真实视频。"},
+ja:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"これは画面のプレビューです。動画生成サービスは未接続のため、料金は発生せず、実際の動画も生成されません。"},
+ko:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"현재는 화면 미리보기입니다. 동영상 생성 서비스가 연결되지 않아 요금이 발생하지 않으며 실제 동영상도 생성되지 않습니다."},
+th:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"นี่เป็นเพียงตัวอย่างหน้าจอ ยังไม่ได้เชื่อมต่อผู้ให้บริการสร้างวิดีโอ จึงไม่มีค่าใช้จ่ายและยังไม่สามารถสร้างวิดีโอจริงได้"},
+es:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"Esta es solo una vista previa de la interfaz. No hay un proveedor de vídeo conectado, por lo que no se generan cargos ni vídeos reales."},
+fr:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.":"Ceci est uniquement un aperçu de l’interface. Aucun fournisseur vidéo n’est connecté : aucun frais n’est engagé et aucune vidéo réelle n’est générée."}
+};
+for(const [lang,dict] of Object.entries(VIDEO_NOTICE_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
+
 
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
