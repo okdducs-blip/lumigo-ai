@@ -94,7 +94,7 @@ test("frontend handles non-JSON API responses without exposing a raw JSON parse 
 
  
 test("API error responses preserve server-provided quota information", () => {
-  assert.match(app, /if\(!response\.ok\)\{const error=new Error\(data\.error/);
+  assert.match(app, /if\(!response\.ok\)\{const error=new Error\(typeof data\.error==="string"/);
   assert.match(app, /if\(typeof data\.remaining==="number"\)error\.remaining=data\.remaining/);
   assert.match(app, /if\(typeof error\.remaining==="number"\)remainingToday=error\.remaining/);
 });
