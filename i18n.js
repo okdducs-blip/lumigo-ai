@@ -139,6 +139,18 @@ fr:{"＋ Thêm ảnh":"＋ Ajouter une image","Phân tích ảnh: chọn GPT-6.1
 };
 for(const [lang,dict] of Object.entries(IMAGE_CHAT_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const VOICE_UI_TRANSLATIONS={
+en:{"🎙️ Nhập bằng giọng nói":"🎙️ Speak to type","🔊 Đọc câu trả lời":"🔊 Read answer"},
+zh:{"🎙️ Nhập bằng giọng nói":"🎙️ 语音输入","🔊 Đọc câu trả lời":"🔊 朗读回答"},
+ja:{"🎙️ Nhập bằng giọng nói":"🎙️ 音声入力","🔊 Đọc câu trả lời":"🔊 回答を読み上げる"},
+ko:{"🎙️ Nhập bằng giọng nói":"🎙️ 음성 입력","🔊 Đọc câu trả lời":"🔊 답변 읽기"},
+th:{"🎙️ Nhập bằng giọng nói":"🎙️ พิมพ์ด้วยเสียง","🔊 Đọc câu trả lời":"🔊 อ่านคำตอบ"},
+es:{"🎙️ Nhập bằng giọng nói":"🎙️ Dictar mensaje","🔊 Đọc câu trả lời":"🔊 Leer respuesta"},
+fr:{"🎙️ Nhập bằng giọng nói":"🎙️ Dicter le message","🔊 Đọc câu trả lời":"🔊 Lire la réponse"}
+};
+for(const [lang,dict] of Object.entries(VOICE_UI_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
