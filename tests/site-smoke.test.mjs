@@ -50,3 +50,20 @@ test("the language selector and translation dictionaries cover every advertised 
     assert.ok(localeSection.includes("\"Một trợ lý AI.\":"), "Missing current-page translation for " + locale);
   }
 });
+
+test("every visible Vietnamese label and accessibility attribute has translations for all 7 other locales", () => {
+  const visibleHtml = html
+    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, "");
+  const textNodes = [...visibleHtml.matchAll(/>([^<>]+)</g)]
+    .map(match => match[1].replace(/&nbsp;/g, " ").trim())
+    .filter(value => value && /[À-ỹ]/.test(value) && value !== "∞"
+      && !/^(?:🇻🇳|🇬🇧|🇨🇳|🇯🇵|🇰🇷|🇹🇭|🇪🇸|🇫🇷|×)/.test(value));
+  const attributes = [...visibleHtml.matchAll(/(?:placeholder|aria-label|title)="([^"]+)"/g)]
+    .map(match => match[1]).filter(value => /[À-ỹ]/.test(value));
+  const source = i18n;
+  const missing = [...new Set([...textNodes, ...attributes])]
+    .filter(value => value !== "LumiGo AI — Ý tưởng bắt đầu chuyển động")
+    .filter(value => source.split("\"" + value.replaceAll("\"", "\\\"") + "\":").length - 1 < 7);
+  assert.deepEqual(missing, [], "Visible Vietnamese text must have a translation in every supported language");
+});
