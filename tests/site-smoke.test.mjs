@@ -261,3 +261,31 @@ test("image attachment instructions are translated for every supported non-Vietn
     }
   }
 });
+
+test("voice controls are translated for every supported non-Vietnamese locale", () => {
+  const start = i18n.indexOf("const VOICE_UI_TRANSLATIONS=");
+  const end = i18n.indexOf("function translateValue", start);
+  assert.ok(start >= 0 && end > start);
+  const block = i18n.slice(start, end);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const localeStart = block.indexOf(locale + ":{");
+    assert.ok(localeStart >= 0, "Missing voice translations for " + locale);
+    const localeEnd = block.indexOf("\n},", localeStart);
+    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
+    assert.ok(localeBlock.includes(JSON.stringify("🎙️ Nhập bằng giọng nói")));
+    assert.ok(localeBlock.includes(JSON.stringify("🔊 Đọc câu trả lời")));
+  }
+});
+test("image privacy notice is translated in all supported languages", () => {
+  const start = i18n.indexOf("const IMAGE_CHAT_RESET_TRANSLATIONS=");
+  const end = i18n.indexOf("function translateValue", start);
+  assert.ok(start >= 0 && end > start);
+  const block = i18n.slice(start, end);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const localeStart = block.indexOf(locale + ":{");
+    assert.ok(localeStart >= 0, "Missing image privacy translation for " + locale);
+    const localeEnd = block.indexOf("\n},", localeStart);
+    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
+    assert.ok(localeBlock.includes(JSON.stringify("Ảnh chỉ được gửi tới nhà cung cấp AI khi bạn bấm Gửi. Chọn GPT-6.1 Terra hoặc GPT-6.3 Astra · tối đa 4 MB.")));
+  }
+});
