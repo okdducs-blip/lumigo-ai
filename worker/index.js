@@ -11,9 +11,10 @@ export default {
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
   let body;try{body=await request.json()}catch{return json({error:"Invalid JSON body."},400,cors)}
   const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"",locale=typeof body.locale==="string"?body.locale:"vi";
-  const model=typeof body.model==="string"?body.model:"gpt-6-luna";
-  const allowedModels=new Set(["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"]);
-  if(!allowedModels.has(model))return json({error:"Mô hình AI không được hỗ trợ."},400,cors);
+  const requestedModel=typeof body.model==="string"?body.model:"gpt-6-luna";
+  const model=allowedModel(requestedModel);
+  if(!model)return json({error:"Unsupported AI model."},400,cors);
+  const locale=normalizeLocale(body.locale);
   if(!message||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
   const history=Array.isArray(body.history)?body.history:[];
@@ -64,5 +65,7 @@ async function releaseQuota(base,env,reservation){
   return result?.refunded===true?result:null;
  }catch{return null}
 }
+function allowedModel(value){return new Set(["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"]).has(value)?value:null;}
+function normalizeLocale(value){return new Set(["vi","en","zh","ja","ko","th","es","fr"]).has(value)?value:"vi";}
 function extractText(output){if(!Array.isArray(output))return"";return output.flatMap(x=>Array.isArray(x.content)?x.content:[]).filter(x=>x.type==="output_text"&&typeof x.text==="string").map(x=>x.text).join("\n").trim()}
 function json(data,status,headers={}){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...headers}})}
