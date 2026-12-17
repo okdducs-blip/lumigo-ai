@@ -21,6 +21,7 @@ jobs:
           node --check app.js
           node --check i18n.js
           node --check worker/index.js
+          node --test worker/index.test.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
