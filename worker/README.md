@@ -32,6 +32,7 @@ The workflow uses Wrangler `--keep-vars` so dashboard-configured non-secret Work
 Open Cloudflare > Workers & Pages > `lumigo-ai-api`. Deploy the contents of `worker/index.js`, preserving the configured variables and secrets.
 
 ## Current behavior and limitations
+- `GET /health` returns a minimal `{ status: "ok" }` response for post-deploy availability checks; it does not expose configuration or secrets.
 - Email/password signup and login use Supabase Auth.
 - The Worker validates the Supabase access token, checks Turnstile, reserves a daily quota slot and calls the OpenAI Responses API. Supabase Auth, Turnstile, quota RPC and provider requests all have bounded timeouts.
 - If the provider errors or returns no text, the Worker attempts to refund the reserved quota slot.
