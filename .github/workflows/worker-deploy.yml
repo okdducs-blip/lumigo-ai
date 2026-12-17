@@ -58,3 +58,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
           command: deploy --keep-vars
+      - name: Verify live Worker health endpoint
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused https://lumigo-ai-api.okdducs.workers.dev/health | grep -q '"status":"ok"'
