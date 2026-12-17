@@ -42,6 +42,17 @@ $("logout-button").addEventListener("click",async()=>{if(!supabaseClient)return;
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,s)=>{session=s;updateUI()});
 async function initTurnstile(){if(!window.turnstile){status.textContent="Không tải được xác minh bảo mật. Hãy tải lại trang.";return}turnstileWidgetId=window.turnstile.render(turnstileContainer,{sitekey:TURNSTILE_SITE_KEY,callback:t=>{turnstileToken=t;updateUI()},"expired-callback":()=>{turnstileToken="";updateUI()},"error-callback":()=>{turnstileToken="";updateUI()}});updateUI()}
 const ts=document.createElement("script");ts.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";ts.async=true;ts.defer=true;ts.onload=initTurnstile;ts.onerror=()=>{status.textContent="Không tải được xác minh bảo mật."};document.head.appendChild(ts);
+// Video AI input preview: accept a reference image locally, but never upload it until a video provider is connected.
+const videoImageInput=$("video-image"),videoStatus=$("video-status");
+document.querySelectorAll('input[name="video-mode"]').forEach(radio=>radio.addEventListener("change",()=>{
+ const imageMode=document.querySelector('input[name="video-mode"]:checked')?.value==="image";
+ videoImageInput.disabled=!imageMode;
+ videoStatus.textContent=imageMode?"Chọn ảnh tham chiếu trên thiết bị. Ảnh chỉ được chọn trong giao diện; chưa tải lên máy chủ và chưa thể tạo video thật.":"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.";
+}));
+videoImageInput?.addEventListener("change",()=>{
+ const file=videoImageInput.files?.[0];
+ if(file)videoStatus.textContent="Đã chọn ảnh: "+file.name+". Ảnh hiện chỉ nằm trong phiên trình duyệt; chưa tải lên hoặc gửi đi.";
+});
 // Context-aware tool suggestions: recommend the next useful LumiGo tool without forcing a mode.
 const smartSuggest=$("smart-suggest"),smartSuggestTitle=$("smart-suggest-title"),smartSuggestCopy=$("smart-suggest-copy"),smartSuggestAction=$("smart-suggest-action");
 let activeSuggestion=null;
