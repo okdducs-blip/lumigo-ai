@@ -145,10 +145,10 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
-  assert.ok(html.includes("styles.css?v=95"));
-  assert.ok(html.includes("i18n.js?v=102"));
-  assert.match(sw, /lumigo-shell-v49/);
-  assert.ok(html.includes("app.js?v=106"));
+  assert.ok(html.includes("styles.css?v=96"));
+  assert.ok(html.includes("i18n.js?v=103"));
+  assert.match(sw, /lumigo-shell-v50/);
+  assert.ok(html.includes("app.js?v=107"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -303,4 +303,19 @@ test("Non-Textual AI card accurately distinguishes shipped voice and vision from
   assert.ok(translationsStart >= 0 && translationsEnd > translationsStart);
   const block = i18n.slice(translationsStart, translationsEnd);
   for (const locale of ["en","zh","ja","ko","th","es","fr"]) assert.ok(block.includes(locale + ":{"));
+});
+
+test("browser voice processing privacy is disclosed and translated in all locales", () => {
+  const notice = "Nhận diện giọng nói dùng dịch vụ của trình duyệt; âm thanh không gửi tới máy chủ LumiGo.";
+  assert.ok(html.includes(notice));
+  const start = i18n.indexOf("const VOICE_PRIVACY_TRANSLATIONS=");
+  const end = i18n.indexOf("function translateValue", start);
+  assert.ok(start >= 0 && end > start);
+  const block = i18n.slice(start, end);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const localeStart = block.indexOf(locale + ":{");
+    assert.ok(localeStart >= 0, "Missing voice privacy translation for " + locale);
+    const localeEnd = block.indexOf("\n},", localeStart);
+    assert.ok(block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd).includes(JSON.stringify(notice)));
+  }
 });
