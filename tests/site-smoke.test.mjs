@@ -86,6 +86,8 @@ test("account controls have distinct actions and iPhone-friendly input semantics
 test("frontend handles non-JSON API responses without exposing a raw JSON parse error", () => {
   assert.match(app, /async function readApiResponse\(response\)/);
   assert.match(app, /Máy chủ trả về dữ liệu không hợp lệ/);
+  assert.match(app, /if\(!data\|\|typeof data!=="object"\|\|Array\.isArray\(data\)\)/);
+  assert.match(app, /typeof data\.answer!=="string"\|\|!data\.answer\.trim\(\)/);
   assert.equal((app.match(/readApiResponse\(response\)/g)||[]).length, 3);
 });
 
@@ -136,7 +138,7 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=93"));
   assert.ok(html.includes("i18n.js?v=94"));
-  assert.match(sw, /lumigo-shell-v34/);
+  assert.match(sw, /lumigo-shell-v35/);\n  assert.ok(html.includes("app.js?v=96"));
 });
 test("Advanced Intelligence copy is translated for all supported languages", () => {
   const copy = i18n.slice(i18n.indexOf("const CURRENT_COPY="));
