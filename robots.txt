@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://okdducs-blip.github.io/lumigo-ai/sitemap.xml
