@@ -1,0 +1,48 @@
+name: Configure LumiGo Passkey Authentication
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - ".github/workflows/configure-passkeys.yml"
+permissions:
+  contents: read
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Supabase management token
+        id: check
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Passkey configuration skipped. Add SUPABASE_ACCESS_TOKEN as a GitHub Actions repository secret."
+            echo "### Passkey configuration skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add a Supabase Personal Access Token as the repository secret SUPABASE_ACCESS_TOKEN to enable Passkeys for LumiGo." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Enable passkeys and set the WebAuthn relying party
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          curl --fail --silent --show-error \
+            -X PATCH "https://api.supabase.com/v1/projects/gauuyudeklmpextbmqzz/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"passkey_enabled":true,"webauthn_rp_display_name":"LumiGo AI","webauthn_rp_id":"okdducs-blip.github.io","webauthn_rp_origins":"https://okdducs-blip.github.io"}'
+      - name: Verify passkey configuration
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          curl --fail --silent --show-error \
+            "https://api.supabase.com/v1/projects/gauuyudeklmpextbmqzz/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            | jq -e '.passkey_enabled == true and .webauthn_rp_id == "okdducs-blip.github.io" and (.webauthn_rp_origins | contains("https://okdducs-blip.github.io"))'
