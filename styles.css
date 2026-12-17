@@ -250,3 +250,20 @@ html[data-theme="dark"] .studio-card>p{color:#a7b5c7}
 html[data-theme="dark"] .studio-card textarea,html[data-theme="dark"] .studio-file{background:#111c29;border-color:#34465c;color:#edf4ff}
 html[data-theme="dark"] .agent-result{background:#111c29;border-color:#34465c;color:#dceaff}
 @media(max-width:760px){.studio-section{padding:62px 18px}.studio-grid{grid-template-columns:1fr}.studio-card{padding:21px}.studio-tag{font-size:8px}}
+
+/* Simple-by-default experience and context-aware recommendations */
+.hero-audience{display:inline-flex;gap:8px;flex-wrap:wrap;margin:18px 0 0;padding:8px 12px;border-radius:30px;background:#f1f7fd;color:#456582;font-size:11px;font-weight:700}
+.smart-suggest{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 20px 0;padding:13px 15px;border:1px solid #d9e8f7;border-radius:14px;background:linear-gradient(110deg,#f2f8ff,#fffaf0);text-align:left}
+.smart-suggest[hidden]{display:none}
+.smart-suggest strong{font-size:12px;color:#173e67}
+.smart-suggest p{margin:3px 0 0;font-size:11px;line-height:1.5;color:#60758b}
+.smart-suggest button{flex:0 0 auto;border:0;border-radius:10px;padding:10px 12px;background:#1d67b4;color:#fff;font-size:11px;font-weight:800}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:7px;padding:0 20px 12px}
+.quick-prompts button{border:1px solid #dce8f3;border-radius:20px;padding:8px 11px;background:#fff;color:#315b83;font-size:10px;font-weight:700;cursor:pointer}
+.quick-prompts button:hover{border-color:#78afe4;background:#f3f9ff}
+html[data-theme="dark"] .hero-audience{background:#1c2e42;color:#c4d8ed}
+html[data-theme="dark"] .smart-suggest{background:linear-gradient(110deg,#1b2d42,#302b20);border-color:#34465c}
+html[data-theme="dark"] .smart-suggest strong{color:#e4efff}
+html[data-theme="dark"] .smart-suggest p{color:#b1c1d3}
+html[data-theme="dark"] .quick-prompts button{background:#182333;color:#dceaff;border-color:#34465c}
+@media(max-width:700px){.smart-suggest{margin:12px 10px 0;align-items:flex-start;flex-direction:column}.quick-prompts{padding:0 10px 12px}.hero-audience{font-size:10px}}
