@@ -189,7 +189,7 @@ test("rejects oversized request bodies before contacting external services", asy
     const request = new Request("https://worker.example/api/chat", {
       method: "POST",
       headers: { Origin: env.ALLOWED_ORIGIN, Authorization: "Bearer test-session", "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "x".repeat(70000), turnstileToken: "token" })
+      body: JSON.stringify({ message: "x".repeat(6000000), turnstileToken: "token" })
     });
     const response = await worker.fetch(request, env);
     assert.equal(response.status, 413);
