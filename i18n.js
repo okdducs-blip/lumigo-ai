@@ -223,6 +223,18 @@ fr:{"Phân tích ảnh cần chọn GPT-6.1 Terra hoặc GPT-6.3 Astra.":"L’an
 };
 for(const [lang,dict] of Object.entries(IMAGE_MODEL_GUARD_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const NETWORK_ERROR_TRANSLATIONS={
+en:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"Could not connect to LumiGo. Check your internet connection and try again."},
+zh:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"无法连接 LumiGo 服务器。请检查网络连接后重试。"},
+ja:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"LumiGo サーバーに接続できません。ネットワークを確認して再試行してください。"},
+ko:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"LumiGo 서버에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요."},
+th:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ LumiGo ได้ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง"},
+es:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"No se pudo conectar con LumiGo. Comprueba tu conexión e inténtalo de nuevo."},
+fr:{"Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.":"Impossible de se connecter à LumiGo. Vérifiez votre connexion et réessayez."}
+};
+for(const [lang,dict] of Object.entries(NETWORK_ERROR_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
