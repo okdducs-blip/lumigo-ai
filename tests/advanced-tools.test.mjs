@@ -52,6 +52,6 @@ test("scanner does not mislabel an ordinary public JWT as a service-role secret"
  assert.equal(result.findings.some(x=>x.id==="service-role"),false);
 });
 test("scanner still detects a service-role credential when its context is explicit",()=>{
- const result=scanSource('const service_role = "eyJhbGciOiJIUzI1NiJ9.secret";');
+ const result=scanSource('const SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiJ9.secret";');
  assert.equal(result.findings.some(x=>x.id==="service-role"),true);
 });
