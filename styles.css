@@ -349,3 +349,9 @@ html[data-theme="dark"] .advanced-tool-heading h3{color:#e4efff}
 html[data-theme="dark"] .advanced-tool-card textarea,html[data-theme="dark"] .advanced-tool-card input{background:#111c2a;color:#e4efff;border-color:#40546c}
 html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 @media(max-width:760px){.advanced-tools{grid-template-columns:1fr}.advanced-tool-card{padding:18px}}
+
+
+.account-recovery-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.forgot-password-link{border:0;background:transparent;color:var(--blue);font:inherit;font-size:.9rem;font-weight:600;padding:6px 0;cursor:pointer}
+.forgot-password-link:hover{text-decoration:underline}
+.account-recovery-actions button[hidden]{display:none}
