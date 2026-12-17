@@ -15,6 +15,7 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 ## Not yet implemented
 - Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
 - Browser speech playback is available when the device supports Speech Synthesis; speech-to-text is enabled only when the browser exposes the Web Speech Recognition API. These browser features are not a cloud voice model, and recognition behavior depends on the browser/OS.
+- Image analysis accepts JPG, PNG and WebP files up to 4 MB and is enabled only with GPT-6.1 Terra or GPT-6.3 Astra. Images are sent to the AI provider only after the user presses Send and are not retained in chat history by the frontend. Provider-side handling follows the provider's terms and data controls.
 - Persistent chat history across browser sessions/devices.
 - Payments, subscriptions, invoices, refunds and transaction reconciliation.
 - Actual video generation. The Video AI area is a UI preview only.
