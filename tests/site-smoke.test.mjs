@@ -109,7 +109,7 @@ test("Worker includes restored quota in unexpected failure responses", () => {
 
 
 test("AI chat and Agent Team share a bounded request timeout", () => {
-  assert.match(app, /async function sendChatRequest\(payload\)/);
+  assert.match(app, /async function sendChatRequest\(payload,authSession=session\)/);
   assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),55000\)/);
   assert.match(app, /finally\{clearTimeout\(timeout\)\}/);
   assert.equal((app.match(/await sendChatRequest\(/g)||[]).length, 2);
@@ -125,7 +125,7 @@ test("session refresh always clears its timeout and logout reports Supabase fail
 
 
 test("clears private in-memory conversation when the authenticated user changes", () => {
-  assert.match(app, /let turnstileToken="",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,remainingToday=null/);
+  assert.match(app, /let turnstileToken="",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,sessionEpoch=0,remainingToday=null/);
   assert.match(app, /function setSession\(next\).*if\(activeUserId!==nextUserId\).*clearConversation\(\)/);
   assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\)/);
   assert.match(app, /setSession\(result\.data\.session\)/);
@@ -358,4 +358,11 @@ test("Passkey actions remain disabled until Supabase WebAuthn configuration is v
   assert.match(app, /passkeyAuthButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
   assert.match(app, /registerPasskeyButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
   assert.match(html, /Passkey · iCloud Keychain · Sắp hỗ trợ/);
+});
+
+test("Agent Team uses the captured account session and ignores stale results after an account switch", () => {
+  assert.match(app, /const requestSession=session,requestEpoch=sessionEpoch/);
+  assert.match(app, /sendChatRequest\(\{message:instruction[\s\S]*?\},requestSession\)/);
+  assert.match(app, /if\(requestEpoch!==sessionEpoch\|\|requestSession\.user\?\.id!==session\?\.user\?\.id\)return/);
+  assert.match(app, /if\(!requestSession\?\.access_token\)\{agentResult\.hidden=false/);
 });
