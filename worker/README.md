@@ -33,6 +33,7 @@ Open Cloudflare > Workers & Pages > `lumigo-ai-api`. Deploy the contents of `wor
 
 ## Current behavior and limitations
 - `GET /health` returns a minimal `{ status: "ok" }` response for post-deploy availability checks; it does not expose configuration or secrets.
+- `POST /api/chat` accepts optional PNG/JPEG/WebP image data URLs up to 4 MB. Image input is forwarded to the Responses API only for the allowlisted vision-capable models `gpt-6.1-terra` and `gpt-6.3-astra`; malformed or oversized images are rejected before provider calls. Each image request still consumes one daily quota slot.
 - Email/password signup and login use Supabase Auth.
 - The Worker validates the Supabase access token, checks Turnstile, reserves a daily quota slot and calls the OpenAI Responses API. Supabase Auth, Turnstile, quota RPC and provider requests all have bounded timeouts.
 - If the provider errors or returns no text, the Worker attempts to refund the reserved quota slot.
