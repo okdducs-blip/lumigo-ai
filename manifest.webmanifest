@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "LumiGo AI",
+  "short_name": "LumiGo",
+  "description": "Trợ lý AI thân thiện cho học tập, sáng tạo và công việc.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfdff",
+  "theme_color": "#f7fbff",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
