@@ -108,7 +108,7 @@ test("Worker includes restored quota in unexpected failure responses", () => {
 
 test("AI chat and Agent Team share a bounded request timeout", () => {
   assert.match(app, /async function sendChatRequest\(payload\)/);
-  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),45000\)/);
+  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),55000\)/);
   assert.match(app, /finally\{clearTimeout\(timeout\)\}/);
   assert.equal((app.match(/await sendChatRequest\(/g)||[]).length, 2);
 });
