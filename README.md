@@ -14,6 +14,7 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 
 ## Not yet implemented
 - Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
+- Passkey sign-in and registration are implemented using Supabase Auth's experimental WebAuthn API (Supabase JS 2.105.0). On iPhone, the user can save the passkey in iCloud Keychain. Enable it in Supabase Auth → Passkeys; `.github/workflows/configure-passkeys.yml` configures the GitHub Pages relying-party domain when the repository secret `SUPABASE_ACCESS_TOKEN` is present. The workflow skips safely when that secret is absent.
 - Browser speech playback is available when the device supports Speech Synthesis; speech-to-text is enabled only when the browser exposes the Web Speech Recognition API. These browser features are not a cloud voice model, and recognition behavior depends on the browser/OS.
 - Image analysis accepts JPG, PNG and WebP files up to 4 MB and is enabled only with GPT-6.1 Terra or GPT-6.3 Astra. Images are sent to the AI provider only after the user presses Send and are not retained in chat history by the frontend. Provider-side handling follows the provider's terms and data controls.
 - Persistent chat history across browser sessions/devices.
