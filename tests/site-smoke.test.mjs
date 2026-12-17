@@ -45,6 +45,7 @@ test("the language selector and translation dictionaries cover every advertised 
   for (const locale of advertised) {
     if (locale === "vi") continue;
     assert.match(i18n, new RegExp(locale + ":\\{"), "Missing translation dictionary for " + locale);
-    assert.match(i18n, new RegExp('"' + locale + '":\\{'), "Missing current-page copy for " + locale);
+    const currentCopy = i18n.slice(i18n.indexOf("const CURRENT_COPY="));
+    assert.match(currentCopy, new RegExp(locale + ":\\{[\\s\\S]*?\\"Một trợ lý AI\\.\\":"), "Missing current-page translation for " + locale);
   }
 });
