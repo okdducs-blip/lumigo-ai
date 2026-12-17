@@ -39,3 +39,19 @@ test("optimizer rejects precision it cannot represent exactly",()=>{
  assert.throws(()=>optimizeSchedule("Task | 0.001 | 3",6),/up to 2 decimal places/);
  assert.throws(()=>optimizeSchedule("Task | 1 | 3",0.001),/at most 2 decimal places/);
 });
+
+test("scanner flags cleartext HTTP but does not flag HTTPS URLs",()=>{
+ const secure=scanSource('fetch("https://api.example.com/data");');
+ const insecure=scanSource('fetch("http://api.example.com/data");');
+ assert.equal(secure.findings.some(x=>x.id==="cleartext-http"),false);
+ assert.equal(insecure.findings.some(x=>x.id==="cleartext-http"),true);
+});
+test("scanner does not mislabel an ordinary public JWT as a service-role secret",()=>{
+ const publicJwt='const anonToken = "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.signature";';
+ const result=scanSource(publicJwt);
+ assert.equal(result.findings.some(x=>x.id==="service-role"),false);
+});
+test("scanner still detects a service-role credential when its context is explicit",()=>{
+ const result=scanSource('const service_role = "eyJhbGciOiJIUzI1NiJ9.secret";');
+ assert.equal(result.findings.some(x=>x.id==="service-role"),true);
+});
