@@ -7,7 +7,8 @@ export default {
   if(request.method!=="POST")return json({error:"Method not allowed."},405,cors);
   if(!allowedOrigin||origin!==allowedOrigin)return json({error:"Origin not allowed."},403,cors);
   const supabasePublishableKey=env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY;
-  const supabaseSecretKey=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;\n  if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!supabasePublishableKey||!supabaseSecretKey)return json({error:"AI/account service is not fully configured."},503,cors);
+  const supabaseSecretKey=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!supabasePublishableKey||!supabaseSecretKey)return json({error:"AI/account service is not fully configured."},503,cors);
   const auth=request.headers.get("Authorization")||"";
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
   const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>65536)return json({error:"Request body is too large."},413,cors);
