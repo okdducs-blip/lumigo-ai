@@ -122,9 +122,16 @@ test("session refresh always clears its timeout and logout reports Supabase fail
 });
 
 
+test("clears private in-memory conversation when the authenticated user changes", () => {
+  assert.match(app, /let turnstileToken="",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,remainingToday=null/);
+  assert.match(app, /function setSession\(next\).*if\(activeUserId!==nextUserId\).*clearConversation\(\)/);
+  assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\)/);
+  assert.match(app, /setSession\(result\.data\.session\)/);
+  assert.match(app, /setSession\(r\.data\.session\)/);
+});
 test("clears the previous account chat when signing out", () => {
   assert.ok(app.includes("function clearConversation(){conversation.length=0;while(messages&&messages.children.length>1)messages.removeChild(messages.lastElementChild)}"));
-  assert.ok(app.includes('session=null;remainingToday=null;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
+  assert.ok(app.includes('setSession(null);remainingToday=null;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
   assert.ok(app.includes('else if(event==="SIGNED_OUT"){clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
 });
 
@@ -139,8 +146,8 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=93"));
   assert.ok(html.includes("i18n.js?v=96"));
-  assert.match(sw, /lumigo-shell-v38/);
-  assert.ok(html.includes("app.js?v=97"));
+  assert.match(sw, /lumigo-shell-v39/);
+  assert.ok(html.includes("app.js?v=98"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
