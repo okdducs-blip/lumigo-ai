@@ -124,7 +124,8 @@ test("session refresh always clears its timeout and logout reports Supabase fail
 
 
 test("clears private in-memory conversation when the authenticated user changes", () => {
-  assert.match(app, /let turnstileToken="",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,remainingToday=null/);
+  assert.match(app, /sessionGeneration=0/);
+  assert.match(app, /function setSession\(next\).*sessionGeneration\+\+;busy=false;turnstileToken=""/);
   assert.match(app, /function setSession\(next\).*if\(activeUserId!==nextUserId\).*clearConversation\(\)/);
   assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\)/);
   assert.match(app, /setSession\(result\.data\.session\)/);
@@ -145,10 +146,15 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
-  assert.ok(html.includes("styles.css?v=96"));
-  assert.ok(html.includes("i18n.js?v=103"));
-  assert.match(sw, /lumigo-shell-v50/);
-  assert.ok(html.includes("app.js?v=107"));
+  const htmlAssets = [...html.matchAll(/(?:src|href)="([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
+  const shellAssets = [...sw.matchAll(/"\\.\\/([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
+  for (const asset of ["styles.css","i18n.js","app.js"]) {
+    const htmlRef = htmlAssets.find(value => value.startsWith(asset + "?v="));
+    assert.ok(htmlRef, "Missing cache-busted HTML asset " + asset);
+    assert.ok(shellAssets.includes(htmlRef), "Service worker must cache the exact HTML asset " + htmlRef);
+  }
+  const cacheName = sw.match(/const CACHE_NAME = "([^"]+)"/)?.[1];
+  assert.ok(cacheName && /^lumigo-shell-v\\d+$/.test(cacheName), "Service worker cache version must be explicit");
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -318,4 +324,30 @@ test("browser voice processing privacy is disclosed and translated in all locale
     const localeEnd = block.indexOf("\n},", localeStart);
     assert.ok(block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd).includes(JSON.stringify(notice)));
   }
+});
+
+test("AI responses from an earlier account session cannot appear in a later account session", () => {
+  assert.match(app, /let turnstileToken="[^"]*",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,remainingToday=null,passwordRecoveryMode=false,selectedImageFile=null,sessionGeneration=0/);
+  assert.match(app, /const requestGeneration=sessionGeneration/);
+  assert.match(app, /if\(requestGeneration!==sessionGeneration\)return/);
+  assert.match(app, /if\(requestGeneration===sessionGeneration\)\{busy=false/);
+  assert.match(app, /finally\{if\(requestGeneration===sessionGeneration\)/);
+});
+test("homepage includes canonical and social metadata", () => {
+  assert.match(html, /<link rel="canonical" href="https:\/\/okdducs-blip\.github\.io\/lumigo-ai\/">/);
+  for (const key of ["og:type","og:site_name","og:title","og:description","og:url"]) assert.ok(html.includes('property="' + key + '"'), "Missing " + key);
+  assert.match(html, /<meta name="twitter:card" content="summary">/);
+  assert.match(html, /<meta name="robots" content="index,follow">/);
+});
+test("user-controlled chat and scanner output are rendered as text, not HTML", async () => {
+  assert.match(app, /bubble\.textContent=text/);
+  assert.doesNotMatch(app, /bubble\.innerHTML\s*=/);
+  const tools = await readFile(new URL("../advanced-tools.mjs", import.meta.url), "utf8");
+  assert.match(tools, /el\.textContent=text/);
+  assert.doesNotMatch(tools, /results?\.innerHTML\s*=/);
+});
+test("mobile header has an explicit compact grid layout and reduced-motion support", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.site-header\s*\{[^}]*display:grid/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
