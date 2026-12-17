@@ -19,10 +19,11 @@ export default {
   const locale=normalizeLocale(body.locale);
   if(!message||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
-  const history=Array.isArray(body.history)?body.history:[];
-  if(history.length>10)return json({error:"Conversation is too long. Start a new chat."},400,cors);
+  if(body.history!==undefined&&!Array.isArray(body.history))return json({error:"Conversation history must be an array."},400,cors);
+  const history=body.history||[];
+  if(history.length>10||history.length%2!==0)return json({error:"Conversation is too long or malformed. Start a new chat."},400,cors);
   const safeHistory=[];let historyLength=0;
-  for(const item of history){if(!item||!["user","assistant"].includes(item.role)||typeof item.content!=="string"||!item.content.trim()||item.content.length>4000)return json({error:"Invalid conversation history."},400,cors);historyLength+=item.content.length;safeHistory.push({role:item.role,content:item.content})}
+  for(let i=0;i<history.length;i++){const item=history[i],expectedRole=i%2===0?"user":"assistant";if(!item||item.role!==expectedRole||typeof item.content!=="string"||!item.content.trim()||item.content.length>4000)return json({error:"Invalid conversation history."},400,cors);historyLength+=item.content.length;safeHistory.push({role:item.role,content:item.content})}
   if(historyLength>12000)return json({error:"Conversation is too long. Start a new chat."},400,cors);
   let quotaReservation=null;
   let base="";
@@ -41,7 +42,7 @@ export default {
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700})});
+   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700}),signal:AbortSignal.timeout(40000)});
    const data=await ai.json();
    if(!ai.ok){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI provider could not complete the request. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
    const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
