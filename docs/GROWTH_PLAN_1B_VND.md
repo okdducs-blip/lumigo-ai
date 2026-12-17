@@ -27,7 +27,7 @@ Never claim features are live until they work reliably. Video generation, advanc
 ## Acquisition channels
 ### Owned and organic
 1. Publish focused landing pages for each audience and use case, with one call to action: try LumiGo.
-2. Publish 3 short demonstration videos and 2 useful posts weekly. Show a real task, result, limitations, and a link to try.
+2. Do not depend on the founder's personal social-media accounts. Prioritize evergreen discovery: search-focused landing pages, public AI/SaaS directories, comparison pages, and partner referrals.
 3. Publish one practical search-focused guide weekly. Target narrow intent (for example, AI product descriptions for small shops), not generic "best AI".
 4. Add product onboarding emails only after users opt in; provide unsubscribe and privacy details.
 5. Add a referral program only after billing and fraud controls work.
@@ -91,7 +91,7 @@ Track by country, language, segment, and channel:
 ## Founder decisions required before public launch
 - Approve actual prices, free-tier limits, refund/cancellation policy, and support hours.
 - Approve a monthly acquisition budget and maximum acceptable CAC.
-- Provide authorized brand/social accounts only if publishing is to be done on the user's behalf. No credentials should be shared in chat.
+- Provide an authorized business contact channel only if direct outreach is approved. No personal Gmail or social account is required for organic discovery; no credentials should be shared in chat.
 - Approve final claims and customer-facing campaign assets.
 
 ## Immediate execution order
