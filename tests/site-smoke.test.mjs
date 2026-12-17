@@ -78,7 +78,7 @@ test("account controls have distinct actions and iPhone-friendly input semantics
   assert.match(app, /auth\.signInWithPassword\(\{email:e,password:p\}\)/);
   assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","new-password"\)/);
   assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","current-password"\)/);
-  assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\);if\(event==="PASSWORD_RECOVERY"/);
+  assert.match(app, /onAuthStateChange\(\(event,s\)=>\{setSession\(s\);if\(s\)refreshQuotaForSession\(s\);if\(event==="PASSWORD_RECOVERY"/);
   assert.match(app, /else if\(event==="SIGNED_IN"/);
   assert.match(html, /id="auth-email"[^>]*required/);
   assert.match(html, /id="auth-password"[^>]*required/);
