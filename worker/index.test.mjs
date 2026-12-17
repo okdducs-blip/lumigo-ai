@@ -258,3 +258,34 @@ test("accepts a valid alternating user-assistant conversation history", async ()
     assert.equal(providerBody.input[2].role, "user");
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test("uses the configured default model when a request omits its model", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerModel = null;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (target === "https://api.openai.com/v1/responses") {
+      providerModel = JSON.parse(options.body).model;
+      return jsonResponse({ output_text: "Hello." });
+    }
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const original = await makeRequest();
+    const body = await original.json();
+    delete body.model;
+    const request = new Request(original.url, {
+      method: "POST",
+      headers: original.headers,
+      body: JSON.stringify(body)
+    });
+    const response = await worker.fetch(request, { ...env, OPENAI_MODEL: "gpt-6.1-terra" });
+    assert.equal(response.status, 200);
+    assert.equal(providerModel, "gpt-6.1-terra");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
