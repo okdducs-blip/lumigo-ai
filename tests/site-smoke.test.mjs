@@ -349,6 +349,13 @@ test("passkey UI and status messages are translated in every supported non-Vietn
     assert.ok(localeStart>=0,"Missing passkey translations for "+locale);
     const next=index+1<locales.length?block.indexOf(locales[index+1]+":{",localeStart+locale.length+2):-1;
     const localeBlock=block.slice(localeStart,next<0?undefined:next);
-    for(const phrase of ["Passkey · iCloud Keychain trên iPhone","Tạo Passkey trên thiết bị này","Đang tạo Passkey...","Passkey chưa được bật trong cấu hình Supabase."])assert.ok(localeBlock.includes(JSON.stringify(phrase)),"Missing "+phrase+" in "+locale);
+    for(const phrase of ["Passkey · iCloud Keychain · Sắp hỗ trợ","Tạo Passkey trên thiết bị này","Đang tạo Passkey...","Passkey chưa được bật trong cấu hình Supabase."])assert.ok(localeBlock.includes(JSON.stringify(phrase)),"Missing "+phrase+" in "+locale);
   }
+});
+
+test("Passkey actions remain disabled until Supabase WebAuthn configuration is verified", () => {
+  assert.match(app, /const PASSKEY_ENABLED=false/);
+  assert.match(app, /passkeyAuthButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
+  assert.match(app, /registerPasskeyButton\.disabled=busy\|\|!passkeySupported\|\|!PASSKEY_ENABLED/);
+  assert.match(html, /Passkey · iCloud Keychain · Sắp hỗ trợ/);
 });
