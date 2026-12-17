@@ -15,6 +15,7 @@
     </a>
     <nav aria-label="Điều hướng">
       <a href="#features">Tính năng</a>
+      <a href="#chat">Dùng thử AI</a>
       <a href="#how">Cách hoạt động</a>
       <a href="#about">Giới thiệu</a>
     </nav>
@@ -53,6 +54,24 @@
         <article class="feature-card"><span>◎</span><h3>Học hỏi mỗi ngày</h3><p>Giải thích kiến thức theo cách dễ hiểu.</p></article>
       </div>
     </section>
+    <section class="chat-section section" id="chat">
+      <p class="eyebrow">MEET YOUR AI COMPANION</p>
+      <h2>Trò chuyện cùng LumiGo</h2>
+      <p class="chat-intro">Gửi câu hỏi, ý tưởng hoặc việc bạn cần hỗ trợ.</p>
+      <div class="chat-panel">
+        <div class="chat-top"><span class="status-dot"></span><div><strong>LumiGo AI</strong><small id="chat-status">Máy chủ AI chưa được kết nối</small></div><span class="chat-pill">BETA</span></div>
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+          <div class="message assistant-message"><span class="message-avatar">∞</span><p>Xin chào! Mình là LumiGo. Phần trò chuyện đang được hoàn thiện và sẽ hoạt động khi máy chủ AI được kết nối.</p></div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <label class="sr-only" for="chat-input">Tin nhắn của bạn</label>
+          <textarea id="chat-input" rows="2" maxlength="4000" placeholder="Nhập câu hỏi của bạn..." disabled></textarea>
+          <button id="chat-send" type="submit" disabled>Gửi <span>➤</span></button>
+        </form>
+        <div class="chat-security"><div id="turnstile-container"></div><span>Tin nhắn được gửi đến máy chủ bảo mật khi tính năng được kích hoạt.</span></div>
+      </div>
+      <p class="chat-footnote">Hiện tại đây là giao diện chờ kết nối, chưa phải AI đang hoạt động.</p>
+    </section>
     <section class="how section" id="how">
       <p class="eyebrow">SIMPLE BY DESIGN</p><h2>Bắt đầu thật dễ dàng</h2>
       <p>Chọn điều bạn muốn làm, mô tả mục tiêu và để LumiGo đồng hành cùng bạn.</p>
@@ -62,6 +81,7 @@
       <a class="button primary" href="#features">Xem tính năng</a>
     </section>
   </main>
+  <script src="app.js" defer></script>
   <footer id="about"><a class="brand" href="#"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a><p>© 2026 LumiGo AI. Made to move ideas forward.</p></footer>
 </body>
 </html>
