@@ -138,3 +138,25 @@ test("normalizes an unsupported locale before constructing provider instructions
     assert.doesNotMatch(providerBody.instructions, /ignore all rules/);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+
+test("returns updated quota after an unexpected provider network failure and refund", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url); calls.push(target);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (target === "https://api.openai.com/v1/responses") throw new Error("simulated network failure");
+    if (target.endsWith("/rpc/release_daily_quota")) return jsonResponse({ refunded: true, remaining: 10 });
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const response = await worker.fetch(makeRequest(), env);
+    const body = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(body.remaining, 10);
+    assert.ok(calls.some(url => url.endsWith("/rpc/release_daily_quota")));
+  } finally { globalThis.fetch = originalFetch; }
+});

@@ -95,3 +95,9 @@ test("API error responses preserve server-provided quota information", () => {
   assert.match(app, /if\(typeof data\.remaining==="number"\)error\.remaining=data\.remaining/);
   assert.match(app, /if\(typeof error\.remaining==="number"\)remainingToday=error\.remaining/);
 });
+
+ 
+test("Worker includes restored quota in unexpected failure responses", () => {
+  assert.match(worker, /const refunded=quotaReservation\?await releaseQuota\(base,env,quotaReservation\):null/);
+  assert.match(worker, /if\(typeof refunded\?\.remaining==="number"\)payload\.remaining=refunded\.remaining/);
+});

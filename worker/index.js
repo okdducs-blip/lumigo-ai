@@ -47,8 +47,11 @@ export default {
    quotaReservation=null;
    return json({answer,remaining},200,cors);
   }catch{
-   if(quotaReservation)await releaseQuota(base,env,quotaReservation);
-   return json({error:"The AI service is temporarily unavailable. Your free use has been restored when possible.",},502,cors)
+   const refunded=quotaReservation?await releaseQuota(base,env,quotaReservation):null;
+   quotaReservation=null;
+   const payload={error:"The AI service is temporarily unavailable. Your free use has been restored when possible."};
+   if(typeof refunded?.remaining==="number")payload.remaining=refunded.remaining;
+   return json(payload,502,cors)
   }
  }
 };
