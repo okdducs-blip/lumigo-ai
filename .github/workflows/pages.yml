@@ -19,6 +19,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check i18n.js
           node --check worker/index.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
