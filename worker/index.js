@@ -12,6 +12,9 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
+    if (new URL(request.url).pathname !== "/api/chat") {
+      return json({ error: "Not found." }, 404, cors);
+    }
     if (request.method !== "POST") {
       return json({ error: "Method not allowed." }, 405, cors);
     }
