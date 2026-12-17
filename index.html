@@ -1,8 +1,72 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7fbff"><meta name="description" content="LumiGo AI — trợ lý AI thông minh, thân thiện và dễ sử dụng."><title>LumiGo AI — Make ideas move</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LumiGo AI"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/svg+xml" href="icon.svg"></head><body>
-<header class="site-header"><a class="brand" href="#"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a><nav><a href="#features">Tính năng</a><a href="#chat">Dùng thử AI</a><a href="#how">Cách hoạt động</a><a href="#about">Giới thiệu</a></nav><a class="header-cta" href="#account">Tài khoản</a></header>
-<main><section class="hero"><div class="hero-copy"><p class="eyebrow">YOUR EVERYDAY AI COMPANION</p><h1>Ý tưởng của bạn.<br><span>Khả năng không giới hạn.</span></h1><p class="hero-text">LumiGo AI giúp bạn học hỏi, sáng tạo và làm việc hiệu quả hơn — trong một không gian đơn giản, thân thiện.</p><div class="hero-actions"><a class="button primary" href="#chat">Khám phá LumiGo</a><a class="button secondary" href="#features">Tìm hiểu thêm</a></div><p class="note">Trợ lý AI đang ở giai đoạn beta.</p></div><div class="mascot-wrap"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="mascot"><div class="antenna"></div><div class="robot-head"><div class="robot-ear left"></div><div class="robot-ear right"></div><div class="robot-face"><i></i><i></i><b></b></div></div><div class="robot-body"><span>∞</span></div></div><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span></div></section>
-<section class="features section" id="features"><p class="eyebrow">WHAT LUMIGO CAN HELP WITH</p><h2>Một trợ lý. Nhiều khả năng.</h2><div class="feature-grid"><article class="feature-card"><span>✧</span><h3>Sáng tạo nội dung</h3><p>Phát triển ý tưởng, viết và chỉnh sửa nội dung.</p></article><article class="feature-card"><span>⌘</span><h3>Hỗ trợ công việc</h3><p>Sắp xếp thông tin và đơn giản hóa các tác vụ.</p></article><article class="feature-card"><span>◎</span><h3>Học hỏi mỗi ngày</h3><p>Giải thích kiến thức theo cách dễ hiểu.</p></article></div></section>
-<section class="account-section section" id="account"><p class="eyebrow">YOUR LUMIGO ACCOUNT</p><h2>Tài khoản LumiGo</h2><p class="chat-intro">Đăng ký hoặc đăng nhập để dùng hạn mức AI theo tài khoản.</p><div class="account-panel"><div id="account-status" role="status">Đang tải LumiGo...</div><script>document.getElementById("account-status").textContent="Đã tải HTML mới; đang khởi chạy ứng dụng...";window.addEventListener("error",function(e){var s=document.getElementById("account-status");if(s)s.textContent="Lỗi tải ứng dụng: "+(e.message||"Không xác định")});</script><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự"><div class="account-actions"><button id="signup-button" type="button">Tạo tài khoản</button><button id="login-button" type="button" class="secondary-action">Đăng nhập</button><button id="logout-button" type="button" hidden>Đăng xuất</button></div><p class="account-note">Nếu bật xác nhận email trong Supabase, hãy mở email để xác nhận trước khi đăng nhập.</p></div></section>
-<section class="chat-section section" id="chat"><p class="eyebrow">MEET YOUR AI COMPANION</p><h2>Trò chuyện cùng LumiGo</h2><p class="chat-intro">Mỗi tài khoản có hạn mức thử nghiệm hằng ngày.</p><div class="chat-panel"><div class="chat-top"><span class="status-dot"></span><div><strong>LumiGo AI</strong><small id="chat-status">Đang khởi tạo kết nối bảo mật...</small></div><span class="chat-pill">BETA</span></div><div class="chat-messages" id="chat-messages" aria-live="polite"><div class="message assistant-message"><span class="message-avatar">∞</span><p>Xin chào! Mình là LumiGo AI. Bạn muốn mình giúp gì hôm nay?</p></div></div><form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">Tin nhắn của bạn</label><textarea id="chat-input" rows="2" maxlength="4000" placeholder="Đăng nhập để bắt đầu..." disabled></textarea><button id="chat-send" type="submit" disabled>Gửi <span>➤</span></button></form><div class="chat-security"><div id="turnstile-container"></div><span>Tin nhắn được gửi qua kết nối bảo mật đến máy chủ AI.</span></div></div><p class="chat-footnote">Bản beta giới hạn 10 lượt mỗi ngày cho mỗi tài khoản. Thanh toán chưa được bật.</p></section>
-<section class="how section" id="how"><p class="eyebrow">SIMPLE BY DESIGN</p><h2>Bắt đầu thật dễ dàng</h2><p>Tạo tài khoản, đăng nhập và trò chuyện cùng LumiGo.</p></section><section class="start section"><div><p class="eyebrow">COMING TO LIFE</p><h2>LumiGo đang được hoàn thiện.</h2><p>Thanh toán và gói thành viên sẽ được bổ sung sau khi kiểm thử.</p></div><a class="button primary" href="#account">Tạo tài khoản</a></section></main>
-<footer id="about"><a class="brand" href="#"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a><p>© 2026 LumiGo AI. Made to move ideas forward.</p></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="app.js?v=signupfix-3eecbb2c" defer></script></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7fbff">
+<meta name="description" content="LumiGo AI — trợ lý AI đồng hành cùng bạn học tập, sáng tạo nội dung và xử lý công việc mỗi ngày.">
+<title>LumiGo AI — Ý tưởng bắt đầu chuyển động</title>
+<link rel="stylesheet" href="styles.css?v=brand-refresh-1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LumiGo AI"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<header class="site-header">
+ <a class="brand" href="#" aria-label="LumiGo AI trang chủ"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a>
+ <nav aria-label="Điều hướng chính"><a href="#features">Giải pháp</a><a href="#chat">Trải nghiệm AI</a><a href="#how">Cách hoạt động</a></nav>
+ <a class="header-cta" href="#account">Bắt đầu miễn phí <span>↗</span></a>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-copy">
+  <div class="hero-kicker"><span class="live-dot"></span> TRỢ LÝ AI ĐỒNG HÀNH MỖI NGÀY</div>
+  <h1>Biến ý tưởng<br>thành <span>điều phi thường.</span></h1>
+  <p class="hero-text">Từ một câu hỏi nhỏ đến kế hoạch lớn — LumiGo giúp bạn suy nghĩ rõ hơn, sáng tạo nhanh hơn và tiến xa hơn trong công việc mỗi ngày.</p>
+  <div class="hero-actions"><a class="button primary" href="#chat">Trải nghiệm LumiGo <span>→</span></a><a class="button secondary" href="#features">Khám phá tính năng</a></div>
+  <div class="hero-proof"><span class="proof-icon">✦</span><span>Thân thiện, dễ dùng</span><i></i><span>Tiếng Việt & đa ngôn ngữ</span></div>
+ </div>
+ <div class="hero-visual" aria-label="Robot LumiGo">
+  <div class="visual-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="floating-chip chip-top"><span>✦</span> Ý tưởng mới</div>
+  <div class="mascot"><div class="antenna"></div><div class="robot-head"><div class="robot-ear left"></div><div class="robot-ear right"></div><div class="robot-face"><i></i><i></i><b></b></div></div><div class="robot-body"><span>∞</span></div><div class="robot-shadow"></div></div>
+  <div class="floating-chip chip-bottom"><span class="chip-spark">✧</span> Luôn sẵn sàng hỗ trợ</div>
+  <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+ </div>
+ <div class="hero-bottom"><span>KHỞI ĐẦU CÙNG LUMIGO</span><span class="scroll-line"></span><span>CUỘN ĐỂ KHÁM PHÁ</span></div>
+</section>
+<section class="trust-strip"><div><strong>01</strong><span>Một nơi cho nhiều ý tưởng</span></div><div><strong>02</strong><span>Trò chuyện tự nhiên</span></div><div><strong>03</strong><span>Hỗ trợ bạn tiến về phía trước</span></div></section>
+<section class="features section" id="features">
+ <p class="eyebrow">MỘT TRỢ LÝ — NHIỀU CÁCH TỎA SÁNG</p><h2>Việc khó hóa dễ,<br><span>ý tưởng hóa hành động.</span></h2>
+ <p class="section-lead">Bắt đầu từ điều bạn cần hôm nay. LumiGo giúp bạn đi tiếp với những gợi ý rõ ràng và hữu ích.</p>
+ <div class="feature-grid">
+  <article class="feature-card"><div class="feature-icon icon-blue">✧</div><span class="feature-number">01 / SÁNG TẠO</span><h3>Viết hay hơn, nhanh hơn</h3><p>Lên ý tưởng, viết bài, chỉnh sửa câu chữ và phát triển nội dung theo phong cách của bạn.</p><a href="#chat">Thử sáng tạo <b>↗</b></a></article>
+  <article class="feature-card"><div class="feature-icon icon-gold">⌘</div><span class="feature-number">02 / CÔNG VIỆC</span><h3>Sắp xếp suy nghĩ</h3><p>Tóm tắt thông tin, lập kế hoạch và biến những đầu việc rối rắm thành từng bước rõ ràng.</p><a href="#chat">Thử lên kế hoạch <b>↗</b></a></article>
+  <article class="feature-card"><div class="feature-icon icon-lilac">◎</div><span class="feature-number">03 / HỌC HỎI</span><h3>Hiểu điều mới mỗi ngày</h3><p>Đặt câu hỏi, tìm lời giải thích dễ hiểu và học theo tốc độ phù hợp với bạn.</p><a href="#chat">Đặt câu hỏi <b>↗</b></a></article>
+ </div>
+</section>
+<section class="showcase">
+ <div class="showcase-orb">∞</div><div class="showcase-copy"><p class="eyebrow">KHÔNG CẦN BIẾT BẮT ĐẦU TỪ ĐÂU</p><h2>Cứ hỏi điều bạn đang nghĩ.</h2><p>LumiGo được thiết kế để cuộc trò chuyện trở nên tự nhiên. Bạn có thể bắt đầu bằng một câu hỏi đơn giản, rồi cùng AI phát triển ý tưởng từng bước.</p><a class="text-link" href="#chat">Trò chuyện ngay <span>→</span></a></div>
+</section>
+<section class="account-section section" id="account">
+ <p class="eyebrow">KHÔNG GIAN CỦA BẠN</p><h2>Bắt đầu hành trình cùng LumiGo.</h2><p class="chat-intro">Tạo tài khoản miễn phí hoặc đăng nhập để tiếp tục cuộc trò chuyện.</p>
+ <div class="account-panel"><div class="account-panel-head"><span class="account-avatar">∞</span><div><strong>Tài khoản LumiGo</strong><small>Đăng nhập an toàn</small></div></div>
+ <div id="account-status" role="status">Đang tải LumiGo...</div><script>document.getElementById("account-status").textContent="Đã tải HTML mới; đang khởi chạy ứng dụng...";window.addEventListener("error",function(e){var s=document.getElementById("account-status");if(s)s.textContent="Lỗi tải ứng dụng: "+(e.message||"Không xác định")});</script>
+ <label for="auth-email">Địa chỉ email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
+ <label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự">
+ <div class="account-actions"><button id="signup-button" type="button">Tạo tài khoản miễn phí</button><button id="login-button" type="button" class="secondary-action">Đăng nhập</button><button id="logout-button" type="button" hidden>Đăng xuất</button></div>
+ <p class="account-note">Nếu cần xác nhận email, hãy mở thư xác nhận trước khi đăng nhập. Không chia sẻ mật khẩu hoặc mã xác minh.</p></div>
+</section>
+<section class="chat-section section" id="chat">
+ <p class="eyebrow">GẶP GỠ TRỢ LÝ CỦA BẠN</p><h2>Một câu hỏi hay có thể<br><span>mở ra hướng đi mới.</span></h2><p class="chat-intro">Đăng nhập để bắt đầu trò chuyện cùng LumiGo AI.</p>
+ <div class="chat-panel"><div class="chat-top"><span class="status-dot"></span><div><strong>LumiGo AI</strong><small id="chat-status">Đang khởi tạo kết nối bảo mật...</small></div><span class="chat-pill">BETA</span></div>
+ <div class="chat-messages" id="chat-messages" aria-live="polite"><div class="message assistant-message"><span class="message-avatar">∞</span><p>Xin chào! Mình là LumiGo. Hôm nay chúng ta sẽ biến ý tưởng nào thành hành động?</p></div></div>
+ <form class="chat-form" id="chat-form"><label class="sr-only" for="chat-input">Tin nhắn của bạn</label><textarea id="chat-input" rows="2" maxlength="4000" placeholder="Đăng nhập để bắt đầu..." disabled></textarea><button id="chat-send" type="submit" disabled>Gửi <span>➤</span></button></form>
+ <div class="chat-security"><div id="turnstile-container"></div><span>Tin nhắn được gửi qua kết nối bảo mật đến máy chủ AI.</span></div></div>
+ <p class="chat-footnote">Bản beta giới hạn 10 lượt mỗi ngày cho mỗi tài khoản. Thanh toán chưa được bật.</p>
+</section>
+<section class="how section" id="how"><p class="eyebrow">BẮT ĐẦU TRONG VÀI BƯỚC</p><h2>Đơn giản từ lần chạm đầu tiên.</h2><div class="steps-grid"><div><b>01</b><h3>Tạo tài khoản</h3><p>Đăng ký bằng email của bạn.</p></div><div><b>02</b><h3>Đặt câu hỏi</h3><p>Nói với LumiGo điều bạn cần.</p></div><div><b>03</b><h3>Tiến về phía trước</h3><p>Nhận gợi ý và bắt đầu hành động.</p></div></div></section>
+<section class="closing-cta"><div><p class="eyebrow">Ý TƯỞNG CỦA BẠN XỨNG ĐÁNG ĐƯỢC BẮT ĐẦU</p><h2>Sẵn sàng khám phá<br>LumiGo AI?</h2><p>Bắt đầu với một câu hỏi. Phần còn lại, hãy cùng LumiGo tìm lời giải.</p></div><a class="button primary" href="#account">Bắt đầu miễn phí <span>→</span></a></section>
+</main>
+<footer id="about"><a class="brand" href="#"><span class="brand-mark">∞</span><span>LumiGo<span class="brand-ai"> AI</span></span></a><p>© 2026 LumiGo AI. Đồng hành cùng những ý tưởng tốt đẹp.</p><a href="#top">Lên đầu trang ↑</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="app.js?v=signupfix-3eecbb2c" defer></script>
+</body></html>
