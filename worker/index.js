@@ -6,7 +6,7 @@ export default {
   if(new URL(request.url).pathname!=="/api/chat")return json({error:"Not found."},404,cors);
   if(request.method!=="POST")return json({error:"Method not allowed."},405,cors);
   if(!allowedOrigin||origin!==allowedOrigin)return json({error:"Origin not allowed."},403,cors);
-  if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY||!env.SUPABASE_SERVICE_ROLE_KEY)return json({error:"AI/account service is not fully configured."},503,cors);
+  const supabasePublishableKey=env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY;\n  const supabaseSecretKey=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;\n  if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!supabasePublishableKey||!supabaseSecretKey)return json({error:"AI/account service is not fully configured."},503,cors);
   const auth=request.headers.get("Authorization")||"";
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
   const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>65536)return json({error:"Request body is too large."},413,cors);
@@ -30,19 +30,19 @@ export default {
   let userId="";
   try{
    base=env.SUPABASE_URL.replace(/\/$/,"");
-   const ur=await fetch(base+"/auth/v1/user",{headers:{"apikey":env.SUPABASE_ANON_KEY,"Authorization":auth}});
+   const ur=await fetch(base+"/auth/v1/user",{headers:{"apikey":supabasePublishableKey,"Authorization":auth},signal:AbortSignal.timeout(5000)});
    if(!ur.ok)return json({error:"Your session is invalid or expired. Please sign in again."},401,cors);
    const user=await ur.json();if(!user.id)return json({error:"Could not verify account."},401,cors);
    userId=user.id;
-   const vr=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token})});
+   const vr=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(5000)});
    const verified=await vr.json();if(!verified.success)return json({error:"Security check failed. Try again."},403,cors);
    if(env.ALLOWED_HOSTNAME&&verified.hostname!==env.ALLOWED_HOSTNAME)return json({error:"Security check hostname mismatch."},403,cors);
-   const qr=await fetch(base+"/rest/v1/rpc/consume_daily_quota",{method:"POST",headers:{"apikey":env.SUPABASE_SERVICE_ROLE_KEY,"Authorization":"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_user_id:user.id})});
+   const qr=await fetch(base+"/rest/v1/rpc/consume_daily_quota",{method:"POST",headers:{"apikey":supabaseSecretKey,"Authorization":"Bearer "+supabaseSecretKey,"Content-Type":"application/json"},body:JSON.stringify({p_user_id:user.id}),signal:AbortSignal.timeout(5000)});
    if(!qr.ok)return json({error:"Usage quota is not configured. Please try later."},503,cors);
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700}),signal:AbortSignal.timeout(40000)});
+   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
    const data=await ai.json();
    if(!ai.ok){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI provider could not complete the request. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
    const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
@@ -63,8 +63,8 @@ async function releaseQuota(base,env,reservation){
  try{
   const response=await fetch(base+"/rest/v1/rpc/release_daily_quota",{
    method:"POST",
-   headers:{"apikey":env.SUPABASE_SERVICE_ROLE_KEY,"Authorization":"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({p_user_id:reservation.userId,p_usage_date:reservation.usageDate})
+   headers:{"apikey":(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY),"Authorization":"Bearer "+(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY),"Content-Type":"application/json"},
+   body:JSON.stringify({p_user_id:reservation.userId,p_usage_date:reservation.usageDate}),signal:AbortSignal.timeout(5000)
   });
   if(!response.ok)return null;
   const result=await response.json();
