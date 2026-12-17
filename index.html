@@ -52,6 +52,11 @@
  <p class="eyebrow">KHÔNG GIAN CỦA BẠN</p><h2>Bắt đầu hành trình cùng LumiGo.</h2><p class="chat-intro">Tạo tài khoản miễn phí hoặc đăng nhập để tiếp tục cuộc trò chuyện.</p>
  <div class="account-panel"><div class="account-panel-head"><span class="account-avatar">∞</span><div><strong>Tài khoản LumiGo</strong><small>Đăng nhập an toàn</small></div></div>
  <div id="account-status" role="status">Đang tải LumiGo...</div><script>document.getElementById("account-status").textContent="Đã tải HTML mới; đang khởi chạy ứng dụng...";window.addEventListener("error",function(e){var s=document.getElementById("account-status");if(s)s.textContent="Lỗi tải ứng dụng: "+(e.message||"Không xác định")});</script>
+ <div class="social-auth" id="social-auth">
+  <button class="social-auth-button apple-auth" id="apple-auth-button" type="button"><span class="apple-mark" aria-hidden="true">●</span><span>Tiếp tục với Apple</span></button>
+  <button class="social-auth-button google-auth" id="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Tiếp tục với Google</span></button>
+ </div>
+ <div class="auth-divider"><span>HOẶC</span></div>
  <label for="auth-email">Địa chỉ email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
  <label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự">
  <div class="account-actions"><button id="signup-button" type="button">Tạo tài khoản miễn phí</button><button id="login-button" type="button" class="secondary-action">Đăng nhập</button><button id="logout-button" type="button" hidden>Đăng xuất</button></div>
