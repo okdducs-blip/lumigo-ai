@@ -44,7 +44,7 @@ export default {
    const vr=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(5000)});
    const verified=await vr.json();if(!verified.success)return json({error:"Security check failed. Try again."},403,cors);
    if(env.ALLOWED_HOSTNAME&&verified.hostname!==env.ALLOWED_HOSTNAME)return json({error:"Security check hostname mismatch."},403,cors);
-   const qr=await fetch(base+"/rest/v1/rpc/consume_daily_quota",{method:"POST",headers:{"apikey":supabaseSecretKey,"Authorization":"Bearer "+supabaseSecretKey,"Content-Type":"application/json"},body:JSON.stringify({p_user_id:user.id}),signal:AbortSignal.timeout(5000)});
+   const qr=await fetch(base+"/rest/v1/rpc/consume_daily_quota",{method:"POST",headers:serviceRoleHeaders(supabaseSecretKey),body:JSON.stringify({p_user_id:user.id}),signal:AbortSignal.timeout(5000)});
    if(!qr.ok)return json({error:"Usage quota is not configured. Please try later."},503,cors);
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
@@ -65,12 +65,19 @@ export default {
   }
  }
 };
+function serviceRoleHeaders(key){
+ const headers={"apikey":key,"Content-Type":"application/json"};
+ // Modern sb_secret_* keys are opaque API keys, not JWTs; never put them in Authorization.
+ // Legacy service_role keys are JWTs and still require a Bearer token.
+ if(!key.startsWith("sb_secret_"))headers.Authorization="Bearer "+key;
+ return headers;
+}
 async function releaseQuota(base,env,reservation){
  if(!reservation?.userId||!reservation?.usageDate)return null;
  try{
   const response=await fetch(base+"/rest/v1/rpc/release_daily_quota",{
    method:"POST",
-   headers:{"apikey":(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY),"Authorization":"Bearer "+(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY),"Content-Type":"application/json"},
+   headers:serviceRoleHeaders(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY),
    body:JSON.stringify({p_user_id:reservation.userId,p_usage_date:reservation.usageDate}),signal:AbortSignal.timeout(5000)
   });
   if(!response.ok)return null;
