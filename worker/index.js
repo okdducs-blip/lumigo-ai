@@ -21,11 +21,15 @@ export default {
   const safeHistory=[];let historyLength=0;
   for(const item of history){if(!item||!["user","assistant"].includes(item.role)||typeof item.content!=="string"||!item.content.trim()||item.content.length>4000)return json({error:"Invalid conversation history."},400,cors);historyLength+=item.content.length;safeHistory.push({role:item.role,content:item.content})}
   if(historyLength>12000)return json({error:"Conversation is too long. Start a new chat."},400,cors);
+  let quotaReservation=null;
+  let base="";
+  let userId="";
   try{
-   const base=env.SUPABASE_URL.replace(/\/$/,"");
+   base=env.SUPABASE_URL.replace(/\/$/,"");
    const ur=await fetch(base+"/auth/v1/user",{headers:{"apikey":env.SUPABASE_ANON_KEY,"Authorization":auth}});
    if(!ur.ok)return json({error:"Your session is invalid or expired. Please sign in again."},401,cors);
    const user=await ur.json();if(!user.id)return json({error:"Could not verify account."},401,cors);
+   userId=user.id;
    const vr=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token})});
    const verified=await vr.json();if(!verified.success)return json({error:"Security check failed. Try again."},403,cors);
    if(env.ALLOWED_HOSTNAME&&verified.hostname!==env.ALLOWED_HOSTNAME)return json({error:"Security check hostname mismatch."},403,cors);
@@ -33,12 +37,32 @@ export default {
    if(!qr.ok)return json({error:"Usage quota is not configured. Please try later."},503,cors);
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
+   quotaReservation={userId,usageDate:q.usage_date};
    const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700})});
-   const data=await ai.json();if(!ai.ok)return json({error:"The AI provider could not complete the request.",remaining},502,cors);
-   const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);if(!answer)return json({error:"The AI returned an empty response.",remaining},502,cors);
+   const data=await ai.json();
+   if(!ai.ok){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI provider could not complete the request. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
+   const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
+   if(!answer){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI returned an empty response. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
+   quotaReservation=null;
    return json({answer,remaining},200,cors);
-  }catch{return json({error:"The AI service is temporarily unavailable. Please try again."},502,cors)}
+  }catch{
+   if(quotaReservation)await releaseQuota(base,env,quotaReservation);
+   return json({error:"The AI service is temporarily unavailable. Your free use has been restored when possible.",},502,cors)
+  }
  }
 };
+async function releaseQuota(base,env,reservation){
+ if(!reservation?.userId||!reservation?.usageDate)return null;
+ try{
+  const response=await fetch(base+"/rest/v1/rpc/release_daily_quota",{
+   method:"POST",
+   headers:{"apikey":env.SUPABASE_SERVICE_ROLE_KEY,"Authorization":"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({p_user_id:reservation.userId,p_usage_date:reservation.usageDate})
+  });
+  if(!response.ok)return null;
+  const result=await response.json();
+  return result?.refunded===true?result:null;
+ }catch{return null}
+}
 function extractText(output){if(!Array.isArray(output))return"";return output.flatMap(x=>Array.isArray(x.content)?x.content:[]).filter(x=>x.type==="output_text"&&typeof x.text==="string").map(x=>x.text).join("\n").trim()}
 function json(data,status,headers={}){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...headers}})}
