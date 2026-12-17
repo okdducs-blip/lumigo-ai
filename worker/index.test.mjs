@@ -428,3 +428,32 @@ test("keeps legacy Supabase service_role JWT in the Authorization header", async
     globalThis.fetch = originalFetch;
   }
 });
+
+test("refund RPC also uses opaque Supabase secret keys without a Bearer JWT", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    calls.push({ target, options });
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (target === "https://api.openai.com/v1/responses") return jsonResponse({ error: { message: "provider unavailable" } }, 500);
+    if (target.endsWith("/rpc/release_daily_quota")) return jsonResponse({ refunded: true, remaining: 10 });
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const modernEnv = { ...env, SUPABASE_SECRET_KEY: "sb_secret_test_key" };
+    delete modernEnv.SUPABASE_SERVICE_ROLE_KEY;
+    const response = await worker.fetch(makeRequest(), modernEnv);
+    assert.equal(response.status, 502);
+    const quotaCall = calls.find(call => call.target.endsWith("/rpc/consume_daily_quota"));
+    const refundCall = calls.find(call => call.target.endsWith("/rpc/release_daily_quota"));
+    assert.equal(quotaCall.options.headers.apikey, "sb_secret_test_key");
+    assert.equal(quotaCall.options.headers.Authorization, undefined);
+    assert.equal(refundCall.options.headers.apikey, "sb_secret_test_key");
+    assert.equal(refundCall.options.headers.Authorization, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
