@@ -216,3 +216,6 @@ html[data-theme="dark"] .theme-panel label,html[data-theme="dark"] .theme-label{
 html[data-theme="dark"] .theme-panel select{background:#111c29;color:#edf4ff;border-color:#34465c}
 html[data-theme="dark"] .closing-cta{box-shadow:0 15px 40px #0003}
 @media(max-width:700px){.theme-open{padding:8px 9px;font-size:11px}.theme-panel{top:105px;right:12px}}
+
+/* Choose an AI model */
+.model-picker{display:grid;grid-template-columns:1fr;gap:7px;margin:14px 20px 0;padding:13px 15px;border:1px solid #e2ebf5;border-radius:15px;background:#f8fbff}.model-picker label{font-size:12px;font-weight:800;color:#294d70}.model-picker select{width:100%;padding:12px 13px;border:1px solid #d5e3f1;border-radius:11px;background:#fff;color:#173653;font:600 13px 'DM Sans',sans-serif}.model-picker small{font-size:10px;line-height:1.5;color:#71859a}html[data-theme="dark"] .model-picker{background:#1b2a3b;border-color:#34465c}html[data-theme="dark"] .model-picker label{color:#dceaff}html[data-theme="dark"] .model-picker select{background:#111c29;color:#edf4ff;border-color:#34465c}html[data-theme="dark"] .model-picker small{color:#a7b5c7}@media(max-width:760px){.model-picker{margin:12px 10px 0;padding:12px}}
