@@ -67,3 +67,14 @@ test("every visible Vietnamese label and accessibility attribute has translation
     .filter(value => source.split("\"" + value.replaceAll("\"", "\\\"") + "\":").length - 1 < 7);
   assert.deepEqual(missing, [], "Visible Vietnamese text must have a translation in every supported language");
 });
+
+test("account controls have distinct actions and iPhone-friendly input semantics", () => {
+  assert.match(html, /id="auth-email" type="email" autocomplete="email"/);
+  assert.match(html, /id="auth-password" type="password"[^>]*minlength="8"/);
+  assert.match(html, /id="signup-button"[^>]*>Tạo tài khoản miễn phí<\/button>/);
+  assert.match(html, /id="login-button"[^>]*>Đăng nhập<\/button>/);
+  assert.match(app, /auth\.signUp\(\{email:e,password:p\}\)/);
+  assert.match(app, /auth\.signInWithPassword\(\{email:e,password:p\}\)/);
+  assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","new-password"\)/);
+  assert.match(app, /auth-password"\)\.setAttribute\("autocomplete","current-password"\)/);
+});
