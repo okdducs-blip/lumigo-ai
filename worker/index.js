@@ -11,6 +11,9 @@ export default {
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
   let body;try{body=await request.json()}catch{return json({error:"Invalid JSON body."},400,cors)}
   const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"",locale=typeof body.locale==="string"?body.locale:"vi";
+  const model=typeof body.model==="string"?body.model:"gpt-6-luna";
+  const allowedModels=new Set(["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"]);
+  if(!allowedModels.has(model))return json({error:"Mô hình AI không được hỗ trợ."},400,cors);
   if(!message||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
   const history=Array.isArray(body.history)?body.history:[];
@@ -30,7 +33,7 @@ export default {
    if(!qr.ok)return json({error:"Usage quota is not configured. Please try later."},503,cors);
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-6-luna",instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700})});
+   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:message}],max_output_tokens:700})});
    const data=await ai.json();if(!ai.ok)return json({error:"The AI provider could not complete the request.",remaining},502,cors);
    const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);if(!answer)return json({error:"The AI returned an empty response.",remaining},502,cors);
    return json({answer,remaining},200,cors);
