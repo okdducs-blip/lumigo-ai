@@ -100,9 +100,10 @@
  <div class="account-panel"><div class="account-panel-head"><span class="account-avatar">∞</span><div><strong>Tài khoản LumiGo</strong><small>Đăng nhập an toàn</small></div></div>
  <div id="account-status" role="status">Đang tải LumiGo...</div><script>document.getElementById("account-status").textContent="Đã tải HTML mới; đang khởi chạy ứng dụng...";window.addEventListener("error",function(e){var s=document.getElementById("account-status");if(s)s.textContent="Lỗi tải ứng dụng: "+(e.message||"Không xác định")});</script>
  <div class="social-auth" id="social-auth">
-  <button class="social-auth-button apple-auth" id="apple-auth-button" type="button"><span class="apple-mark" aria-hidden="true">●</span><span>Tiếp tục với Apple</span></button>
-  <button class="social-auth-button google-auth" id="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Tiếp tục với Google</span></button>
+  <button class="social-auth-button apple-auth" id="apple-auth-button" type="button" disabled aria-disabled="true"><span class="apple-mark" aria-hidden="true">●</span><span>Apple ID · Sắp hỗ trợ</span></button>
+  <button class="social-auth-button google-auth" id="google-auth-button" type="button" disabled aria-disabled="true"><span class="google-mark" aria-hidden="true">G</span><span>Google · Sắp hỗ trợ</span></button>
  </div>
+ <p class="provider-note">Đăng nhập Apple ID và Google đang được hoàn thiện cấu hình. Hiện tại, hãy dùng email và mật khẩu.</p>
  <div class="auth-divider"><span>HOẶC</span></div>
  <label for="auth-email">Địa chỉ email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
  <label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Ít nhất 8 ký tự">
