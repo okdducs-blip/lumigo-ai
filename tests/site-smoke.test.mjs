@@ -53,8 +53,8 @@ test("the language selector and translation dictionaries cover every advertised 
 
 test("every visible Vietnamese label and accessibility attribute has translations for all 7 other locales", () => {
   const visibleHtml = html
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, "");
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   const textNodes = [...visibleHtml.matchAll(/>([^<>]+)</g)]
     .map(match => match[1].replace(/&nbsp;/g, " ").trim())
     .filter(value => value && /[À-ỹ]/.test(value) && value !== "∞"
