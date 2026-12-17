@@ -25,7 +25,7 @@ test("optimizer schedules high priority tasks first and respects daily capacity"
 test("optimizer validates malformed task rows and capacity",()=>{
  assert.throws(()=>optimizeSchedule("Bad row",6),/use Name/);
  assert.throws(()=>optimizeSchedule("Task | 2 | 9",6),/invalid/);
- assert.throws(()=>optimizeSchedule("Task | 2 | 3",25),/between 1 and 24/);
+ assert.throws(()=>optimizeSchedule("Task | 2 | 3",25),/between 0.01 and 24/);
 });
 
 test("optimizer preserves hundredth-hour precision without dropping tiny tasks",()=>{
