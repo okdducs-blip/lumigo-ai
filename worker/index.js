@@ -3,7 +3,9 @@ export default {
   const origin=request.headers.get("Origin")||"",allowedOrigin=env.ALLOWED_ORIGIN||"";
   const cors={"Access-Control-Allow-Origin":origin===allowedOrigin?origin:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"};
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
-  if(new URL(request.url).pathname!=="/api/chat")return json({error:"Not found."},404,cors);
+  const pathname=new URL(request.url).pathname;
+  if(pathname==="/health"&&request.method==="GET")return json({status:"ok"},200,{"Cache-Control":"no-store"});
+  if(pathname!=="/api/chat")return json({error:"Not found."},404,cors);
   if(request.method!=="POST")return json({error:"Method not allowed."},405,cors);
   if(!allowedOrigin||origin!==allowedOrigin)return json({error:"Origin not allowed."},403,cors);
   const supabasePublishableKey=env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY;
