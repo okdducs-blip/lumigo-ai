@@ -133,7 +133,7 @@ test("clears private in-memory conversation when the authenticated user changes"
 test("clears the previous account chat when signing out", () => {
   assert.ok(app.includes("function clearConversation(){conversation.length=0;while(messages&&messages.children.length>1)messages.removeChild(messages.lastElementChild)}"));
   assert.ok(app.includes('setSession(null);remainingToday=null;passwordRecoveryMode=false;clearConversation();accountStatus.textContent="Đã đăng xuất."'));
-  assert.ok(app.includes('else if(event==="SIGNED_OUT"){clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
+  assert.ok(app.includes('else if(event==="SIGNED_OUT"){passwordRecoveryMode=false;clearConversation();accountStatus.textContent="Đã đăng xuất."}'));
 });
 
 test("Advanced Intelligence section presents all six pillars with honest rollout labels", () => {
