@@ -147,9 +147,9 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.ok(html.includes("styles.css?v=97"));
-  assert.ok(html.includes("i18n.js?v=105"));
-  assert.match(sw, /lumigo-shell-v55/);
-  assert.ok(html.includes("app.js?v=110"));
+  assert.ok(html.includes("i18n.js?v=106"));
+  assert.match(sw, /lumigo-shell-v56/);
+  assert.ok(html.includes("app.js?v=111"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -407,5 +407,18 @@ test("image model preflight warning is localized in every supported language", (
   for(const locale of ["en","zh","ja","ko","th","es","fr"]){
     const localeStart=block.indexOf(locale+":{" + JSON.stringify(phrase) + ":");
     assert.ok(localeStart>=0,"Missing image model warning translation for "+locale);
+  }
+});
+
+test("network failures produce actionable localized feedback instead of raw browser errors", () => {
+  assert.match(app, /error instanceof TypeError\)throw new Error\("Không thể kết nối máy chủ LumiGo\. Kiểm tra mạng rồi thử lại\."/);
+  const start=i18n.indexOf("const NETWORK_ERROR_TRANSLATIONS=");
+  const end=i18n.indexOf("function translateValue",start);
+  assert.ok(start>=0&&end>start);
+  const block=i18n.slice(start,end);
+  const phrase="Không thể kết nối máy chủ LumiGo. Kiểm tra mạng rồi thử lại.";
+  for(const locale of ["en","zh","ja","ko","th","es","fr"]){
+    const localeStart=block.indexOf(locale+":{" + JSON.stringify(phrase) + ":");
+    assert.ok(localeStart>=0,"Missing network error translation for "+locale);
   }
 });
