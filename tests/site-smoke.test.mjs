@@ -7,6 +7,7 @@ const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const worker = await readFile(new URL("../worker/index.js", import.meta.url), "utf8");
 const i18n = await readFile(new URL("../i18n.js", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const passkeyWorkflow = await readFile(new URL("../.github/workflows/configure-passkeys.yml", import.meta.url), "utf8");
 
 test("HTML has unique IDs and every app.js ID lookup exists", () => {
   const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -317,5 +318,37 @@ test("browser voice processing privacy is disclosed and translated in all locale
     assert.ok(localeStart >= 0, "Missing voice privacy translation for " + locale);
     const localeEnd = block.indexOf("\n},", localeStart);
     assert.ok(block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd).includes(JSON.stringify(notice)));
+  }
+});
+
+test("passkey sign-in and iCloud Keychain registration are wired through Supabase Auth", () => {
+  assert.match(html, /id="passkey-auth-button"/);
+  assert.match(html, /id="register-passkey-button"/);
+  assert.match(html, /supabase-js@2\.105\.0/);
+  assert.match(app, /experimental:\{passkey:true\}/);
+  assert.match(app, /auth\.signInWithPasskey\(\)/);
+  assert.match(app, /auth\.registerPasskey\(\)/);
+  assert.match(app, /window\.isSecureContext&&window\.PublicKeyCredential/);
+  assert.match(app, /registerPasskeyButton\.hidden=!signedIn\|\|recovery/);
+});
+test("passkey configuration is guarded by a Supabase management token and uses the exact GitHub Pages RP", () => {
+  assert.match(passkeyWorkflow, /secrets\.SUPABASE_ACCESS_TOKEN/);
+  assert.match(passkeyWorkflow, /passkey_enabled/);
+  assert.match(passkeyWorkflow, /webauthn_rp_id/);
+  assert.match(passkeyWorkflow, /okdducs-blip\.github\.io/);
+  assert.match(passkeyWorkflow, /https:\/\/okdducs-blip\.github\.io/);
+});
+test("passkey UI and status messages are translated in every supported non-Vietnamese locale", () => {
+  const start=i18n.indexOf("const PASSKEY_TRANSLATIONS=");
+  const end=i18n.indexOf("function translateValue",start);
+  assert.ok(start>=0&&end>start);
+  const block=i18n.slice(start,end);
+  const locales=["en","zh","ja","ko","th","es","fr"];
+  for(let index=0;index<locales.length;index++){
+    const locale=locales[index],localeStart=block.indexOf(locale+":{");
+    assert.ok(localeStart>=0,"Missing passkey translations for "+locale);
+    const next=index+1<locales.length?block.indexOf(locales[index+1]+":{",localeStart+locale.length+2):-1;
+    const localeBlock=block.slice(localeStart,next<0?undefined:next);
+    for(const phrase of ["Passkey · iCloud Keychain trên iPhone","Tạo Passkey trên thiết bị này","Đang tạo Passkey...","Passkey chưa được bật trong cấu hình Supabase."])assert.ok(localeBlock.includes(JSON.stringify(phrase)),"Missing "+phrase+" in "+locale);
   }
 });
