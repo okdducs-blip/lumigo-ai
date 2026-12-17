@@ -21,7 +21,8 @@ export default {
   const model=allowedModel(requestedModel);
   if(!model)return json({error:"Unsupported AI model."},400,cors);
   const locale=normalizeLocale(body.locale);
-  const imageData=body.image===undefined?null:validateImage(body.image);\n  if(body.image!==undefined&&!imageData)return json({error:"Invalid image. Use a PNG, JPEG or WebP image no larger than 4 MB."},400,cors);\n  if(imageData&&!["gpt-6.1-terra","gpt-6.3-astra"].includes(model))return json({error:"Image analysis requires GPT-6.1 Terra or GPT-6.3 Astra. Select one of these models and try again."},400,cors);
+  const imageData=body.image===undefined?null:validateImage(body.image);
+  if(body.image!==undefined&&!imageData)return json({error:"Invalid image. Use a PNG, JPEG or WebP image no larger than 4 MB."},400,cors);\n  if(imageData&&!["gpt-6.1-terra","gpt-6.3-astra"].includes(model))return json({error:"Image analysis requires GPT-6.1 Terra or GPT-6.3 Astra. Select one of these models and try again."},400,cors);
   if(!message||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
   if(body.history!==undefined&&!Array.isArray(body.history))return json({error:"Conversation history must be an array."},400,cors);
