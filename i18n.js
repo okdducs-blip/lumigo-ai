@@ -199,6 +199,18 @@ fr:{"Passkey · iCloud Keychain trên iPhone":"Passkey · Trousseau iCloud sur i
 };
 for(const [lang,dict] of Object.entries(PASSKEY_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+
+const PASSKEY_STATUS_TRANSLATIONS={
+en:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · iCloud Keychain · Coming soon","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"Apple ID, Google, and iCloud Keychain Passkey sign-in are awaiting provider configuration. For now, use email and password."},
+zh:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · iCloud 钥匙串 · 即将推出","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"Apple ID、Google 和 iCloud 钥匙串 Passkey 登录正在等待服务商配置。目前请使用邮箱和密码。"},
+ja:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · iCloudキーチェーン · 近日公開","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"Apple ID、Google、iCloudキーチェーンのPasskeyログインはプロバイダー設定待ちです。現在はメールアドレスとパスワードをご利用ください。"},
+ko:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · iCloud 키체인 · 출시 예정","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"Apple ID, Google 및 iCloud 키체인 Passkey 로그인은 제공업체 설정을 기다리고 있습니다. 현재는 이메일과 비밀번호를 사용하세요."},
+th:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · พวงกุญแจ iCloud · เร็ว ๆ นี้","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"การเข้าสู่ระบบด้วย Apple ID, Google และ Passkey ผ่าน iCloud Keychain กำลังรอการตั้งค่าผู้ให้บริการ ขณะนี้โปรดใช้อีเมลและรหัสผ่าน"},
+es:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · Llavero de iCloud · Próximamente","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"El inicio de sesión con Apple ID, Google y Passkey mediante el Llavero de iCloud espera la configuración del proveedor. Por ahora, usa correo y contraseña."},
+fr:{"Passkey · iCloud Keychain · Sắp hỗ trợ":"Passkey · Trousseau iCloud · Bientôt disponible","Đăng nhập Apple ID, Google và Passkey qua iCloud Keychain đang chờ cấu hình nhà cung cấp. Hiện tại, hãy dùng email và mật khẩu.":"La connexion Apple ID, Google et Passkey via le trousseau iCloud attend la configuration du fournisseur. Pour l’instant, utilisez votre e-mail et votre mot de passe."}
+};
+for(const [lang,dict] of Object.entries(PASSKEY_STATUS_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
 function translateValue(original,lang){
  const exact=(NORMALIZED[lang]||{})[original.trim()];
  if(exact!==undefined)return original.replace(original.trim(),exact);
