@@ -145,10 +145,10 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
-  assert.ok(html.includes("styles.css?v=94"));
-  assert.ok(html.includes("i18n.js?v=97"));
+  assert.ok(html.includes("styles.css?v=95"));
+  assert.ok(html.includes("i18n.js?v=98"));
   assert.match(sw, /lumigo-shell-v43/);
-  assert.ok(html.includes("app.js?v=102"));
+  assert.ok(html.includes("app.js?v=103"));
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
@@ -203,6 +203,33 @@ test("password recovery messages are translated for all seven non-Vietnamese loc
     const localeEnd = block.indexOf("\n},", localeStart);
     const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
     for (const phrase of ["Quên mật khẩu?","Đặt lại mật khẩu","Mật khẩu mới · ít nhất 8 ký tự","Đang cập nhật mật khẩu..."]) {
+      assert.ok(localeBlock.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
+    }
+  }
+});
+
+test("chat voice controls use browser speech APIs without sending audio to LumiGo servers", () => {
+  assert.match(html, /id="voice-input-button"/);
+  assert.match(html, /id="voice-read-button"/);
+  assert.match(html, /id="voice-status"/);
+  assert.match(app, /window\.speechSynthesis\.speak\(utterance\)/);
+  assert.match(app, /window\.speechSynthesis\.cancel\(\)/);
+  assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
+  assert.match(app, /voiceRecognition\.start\(\)/);
+  assert.match(app, /input\.dispatchEvent\(new Event\("input"/);
+  assert.match(app, /function addMessage\(text,who\)\{if\(who!=="user"\)lastAssistantAnswer=text/);
+});
+test("voice controls and status messages have translations in all seven non-Vietnamese locales", () => {
+  const start = i18n.indexOf("const VOICE_UI_TRANSLATIONS=");
+  const end = i18n.indexOf("function translateValue", start);
+  assert.ok(start >= 0 && end > start);
+  const block = i18n.slice(start, end);
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    const localeStart = block.indexOf(locale + ":{");
+    assert.ok(localeStart >= 0, "Missing voice translations for " + locale);
+    const localeEnd = block.indexOf("\n},", localeStart);
+    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
+    for (const phrase of ["Nhập bằng giọng nói","Đọc câu trả lời","Đang đọc câu trả lời...","Đã đọc xong câu trả lời."]) {
       assert.ok(localeBlock.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
     }
   }
