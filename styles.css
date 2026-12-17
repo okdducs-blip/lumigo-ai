@@ -374,3 +374,25 @@ html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 .passkey-auth{border-color:var(--blue,#2563eb);background:linear-gradient(135deg,#f7fbff,#fff);color:var(--navy,#12345b)}
 #register-passkey-button{border:1px solid var(--line,#dce8f5);border-radius:999px;background:#fff;color:var(--navy,#12345b);font:inherit;font-size:.85rem;font-weight:600;padding:10px 14px;cursor:pointer}
 #register-passkey-button[hidden]{display:none}
+
+
+/* Compact mobile header layout prevents controls colliding on narrow phones. */
+@media(max-width:760px){
+ .site-header{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;
+  align-items:center;
+  gap:8px;
+  height:auto;
+  min-height:0;
+  padding:10px 18px;
+ }
+ .site-header .brand{grid-column:1;grid-row:1;min-width:0}
+ .site-header .language-switch{grid-column:2;grid-row:1;margin:0;justify-self:end}
+ .site-header .theme-open{grid-column:1;grid-row:2;justify-self:start}
+ .site-header .header-cta{grid-column:2;grid-row:2;justify-self:end}
+ .site-header nav{grid-column:1/-1;grid-row:3;display:flex;order:initial;width:100%;justify-content:space-between;gap:8px;padding:4px 0 0}
+ .site-header nav a{font-size:10px;white-space:nowrap}
+ .theme-panel{top:116px;right:12px}
+}
