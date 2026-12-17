@@ -1,33 +1,39 @@
 # LumiGo AI backend (Cloudflare Worker)
 
-This Worker provides a protected server-side endpoint for the LumiGo chat UI.
+This Worker provides the protected server-side endpoint for the LumiGo chat UI.
 
-## Required secrets
-Set these as Cloudflare Worker secrets (never commit their values):
-- `OPENAI_API_KEY`: an API key from the OpenAI Platform.
-- `TURNSTILE_SECRET_KEY`: the secret key for a Cloudflare Turnstile widget.
+## Required Worker secrets
 
-The public Turnstile site key belongs in the website's `app.js`; it is not a secret.
+Set these in Cloudflare Worker Settings > Variables and Secrets as **Secret** values:
+- `OPENAI_API_KEY`: API key from the OpenAI Platform.
+- `TURNSTILE_SECRET_KEY`: secret key for the Cloudflare Turnstile widget.
 
-## Configure and deploy
-1. Create a Cloudflare account and a Turnstile widget for hostname `okdducs-blip.github.io`.
-2. From a computer with Node.js, install Wrangler and authenticate: `npm install -g wrangler`, then `wrangler login`.
-3. In the repository folder, set secrets:
-   - `wrangler secret put OPENAI_API_KEY`
-   - `wrangler secret put TURNSTILE_SECRET_KEY`
-4. Deploy with `wrangler deploy`.
-5. Copy the deployed Worker URL into `LUMIGO_API_URL` in `app.js`, and the Turnstile site key into `TURNSTILE_SITE_KEY`.
-6. Commit the updated `app.js` and allow GitHub Pages to redeploy.
+Never put either secret in GitHub files or website JavaScript. The public Turnstile site key belongs in `app.js`.
 
-## API
-POST `/api/chat` with JSON:
-```json
-{ "message": "Hello", "turnstileToken": "..." }
-```
-Returns `{ "answer": "..." }`.
+## Deploy from the Cloudflare dashboard (iPhone-friendly)
 
-## Important
+1. Open Cloudflare > Workers & Pages > `lumigo-ai-api`.
+2. Open **Edit code**.
+3. Replace the editor contents with the complete contents of `worker/index.js` from this repository.
+4. Choose **Deploy** and wait for the deployment confirmation.
+5. Keep the existing Worker name, URL, secrets, and variables unchanged.
+
+If the dashboard offers a code editor preview, make sure the complete file is pasted before deploying. Do not share secret values in chat or screenshots.
+
+## Current API
+
+Send a POST request to `/api/chat` with JSON containing:
+- `message`: the newest user message (1–4000 characters).
+- `history`: up to 10 earlier user/assistant messages from the current browser session.
+- `turnstileToken`: a fresh Turnstile verification token.
+
+The Worker validates the history and sends it with the newest message to the AI. The browser keeps the recent conversation only in memory; refreshing or closing the tab starts a new conversation. No account-based or cross-device history exists yet.
+
+The response is `{ "answer": "..." }`.
+
+## Important before public launch
+
 - GitHub Pages hosts static files only; it cannot run this backend.
 - The Worker checks the allowed website origin and verifies Turnstile before calling the OpenAI Responses API.
-- Add Cloudflare rate limiting, spending limits, monitoring, and a privacy notice before opening the chat to the public.
-- The Worker has no conversation storage; each request is sent as a single user message.
+- Configure rate limiting and spending limits, monitor usage, and publish privacy/terms information before opening the chat widely.
+- User accounts, usage quotas, paid subscriptions, and payment processing are not implemented yet.
