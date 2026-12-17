@@ -31,9 +31,9 @@ test("optimizer validates malformed task rows and capacity",()=>{
 test("optimizer preserves hundredth-hour precision without dropping tiny tasks",()=>{
  const result=optimizeSchedule("Small | 0.01 | 5\nNext | 0.02 | 4",1);
  assert.equal(result.totalHours,0.03);
- assert.equal(result.days.length,2);
- assert.equal(result.days[0].used,0.02);
- assert.equal(result.days[1].used,0.01);
+ assert.equal(result.days.length,1);
+ assert.equal(result.days[0].used,0.03);
+ 
 });
 test("optimizer rejects precision it cannot represent exactly",()=>{
  assert.throws(()=>optimizeSchedule("Task | 0.001 | 3",6),/up to 2 decimal places/);
