@@ -136,7 +136,7 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
   assert.match(html, /styles\.css\?v=91/);
   assert.match(html, /i18n\.js\?v=91/);
-  assert.match(sw, /lumigo-shell-v30/);
+  assert.match(sw, /lumigo-shell-v31/);
 });
 test("Advanced Intelligence copy is translated for all supported languages", () => {
   const copy = i18n.slice(i18n.indexOf("const CURRENT_COPY="));
