@@ -153,7 +153,7 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
     assert.ok(htmlRef, "Missing cache-busted HTML asset " + asset);
     assert.ok(shellAssets.includes(htmlRef), "Service worker must cache the exact HTML asset " + htmlRef);
   }
-  assert.match(sw, /const CACHE_NAME = "lumigo-shell-v\\d+"/);
+  assert.match(sw, /const CACHE_NAME = "lumigo-shell-v\d+"/);
 });
 test("chat-ready status has translations in every supported locale", () => {
   const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
