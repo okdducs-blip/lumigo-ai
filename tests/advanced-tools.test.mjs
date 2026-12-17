@@ -25,11 +25,11 @@ test("optimizer schedules high priority tasks first and respects daily capacity"
 test("optimizer validates malformed task rows and capacity",()=>{
  assert.throws(()=>optimizeSchedule("Bad row",6),/use Name/);
  assert.throws(()=>optimizeSchedule("Task | 2 | 9",6),/invalid/);
- assert.throws(()=>optimizeSchedule("Task | 2 | 3",25),/between 0.01 and 24/);
+ assert.throws(()=>optimizeSchedule("Task | 2 | 3",25),/between 1 and 24/);
 });
 
 test("optimizer preserves hundredth-hour precision without dropping tiny tasks",()=>{
- const result=optimizeSchedule("Small | 0.01 | 5\nNext | 0.02 | 4",0.02);
+ const result=optimizeSchedule("Small | 0.01 | 5\nNext | 0.02 | 4",1);
  assert.equal(result.totalHours,0.03);
  assert.equal(result.days.length,2);
  assert.equal(result.days[0].used,0.02);
