@@ -1,5 +1,5 @@
-const CACHE_NAME = "lumigo-shell-v50";
-const SHELL = ["./", "./styles.css?v=96", "./app.js?v=107", "./i18n.js?v=103", "./manifest.webmanifest", "./icon.svg", "./advanced-tools.mjs?v=1"];
+const CACHE_NAME = "lumigo-shell-v51";
+const SHELL = ["./", "./styles.css?v=97", "./app.js?v=108", "./i18n.js?v=104", "./manifest.webmanifest", "./icon.svg", "./advanced-tools.mjs?v=1"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
