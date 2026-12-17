@@ -9,7 +9,9 @@ export default {
   if(!env.OPENAI_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.SUPABASE_URL||!env.SUPABASE_ANON_KEY||!env.SUPABASE_SERVICE_ROLE_KEY)return json({error:"AI/account service is not fully configured."},503,cors);
   const auth=request.headers.get("Authorization")||"";
   if(!auth.startsWith("Bearer "))return json({error:"Please sign in first."},401,cors);
-  let body;try{body=await request.json()}catch{return json({error:"Invalid JSON body."},400,cors)}
+  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>65536)return json({error:"Request body is too large."},413,cors);
+   let rawBody,body;try{rawBody=await request.text();if(new TextEncoder().encode(rawBody).byteLength>65536)return json({error:"Request body is too large."},413,cors);body=JSON.parse(rawBody)}catch{return json({error:"Invalid JSON body."},400,cors)}
+   if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"JSON body must be an object."},400,cors)
   const message=typeof body.message==="string"?body.message.trim():"",token=typeof body.turnstileToken==="string"?body.turnstileToken:"";
   const requestedModel=typeof body.model==="string"?body.model:"gpt-6-luna";
   const model=allowedModel(requestedModel);
