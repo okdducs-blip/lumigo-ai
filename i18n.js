@@ -205,7 +205,30 @@ function translateNode(node,lang){if(!node||!node.nodeValue||!node.nodeValue.tri
 function scan(root,lang){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||["SCRIPT","STYLE","NOSCRIPT"].includes(p.tagName)||p.closest(".user-message"))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});while(walker.nextNode())translateNode(walker.currentNode,lang)}
 
 function attrs(lang){document.querySelectorAll("input,textarea,button,a,select").forEach(el=>{for(const attr of ["placeholder","aria-label","title"]){const v=el.getAttribute(attr);if(v===null)continue;if(!el.dataset["i18n"+attr]){el.dataset["i18n"+attr]=v}const original=el.dataset["i18n"+attr];const dict=NORMALIZED[lang]||{};const translated=dict[original.trim()];if(translated!==undefined)el.setAttribute(attr,translated);else el.setAttribute(attr,original)}})}
-function apply(lang){scan(document.body,lang);attrs(lang);document.documentElement.lang=lang;select.value=lang;const titles={en:"LumiGo AI — Turn ideas into action",zh:"LumiGo AI — 让想法付诸行动",ja:"LumiGo AI — アイデアを行動に",ko:"LumiGo AI — 아이디어를 행동으로",th:"LumiGo AI — เปลี่ยนไอเดียให้เป็นจริง",es:"LumiGo AI — Ideas en acción",fr:"LumiGo AI — Des idées à l’action"};document.title=titles[lang]||"LumiGo AI — Ý tưởng bắt đầu chuyển động";try{localStorage.setItem("lumigo-language",lang)}catch{}}
+function apply(lang){
+ scan(document.body,lang);attrs(lang);document.documentElement.lang=lang;select.value=lang;
+ const titles={vi:"LumiGo AI — Ý tưởng bắt đầu chuyển động",en:"LumiGo AI — Turn ideas into action",zh:"LumiGo AI — 让想法付诸行动",ja:"LumiGo AI — アイデアを行動に",ko:"LumiGo AI — 아이디어를 행동으로",th:"LumiGo AI — เปลี่ยนไอเดียให้เป็นจริง",es:"LumiGo AI — Ideas en acción",fr:"LumiGo AI — Des idées à l’action"};
+ const descriptions={
+  vi:"LumiGo AI — một trợ lý AI cho cá nhân, nhà sáng tạo và doanh nghiệp. Học tập, sáng tạo, lập kế hoạch và phát triển công việc trong một nơi.",
+  en:"LumiGo AI is a multilingual assistant for individuals, creators and businesses—supporting learning, creativity, planning and work.",
+  zh:"LumiGo AI 是面向个人、创作者和企业的多语言 AI 助手，帮助学习、创作、规划和工作。",
+  ja:"LumiGo AI は、個人・クリエイター・企業向けの多言語 AI アシスタントです。学習、創作、計画、仕事をサポートします。",
+  ko:"LumiGo AI는 개인, 크리에이터 및 기업을 위한 다국어 AI 도우미로 학습, 창작, 계획 및 업무를 지원합니다.",
+  th:"LumiGo AI คือผู้ช่วย AI หลายภาษาสำหรับบุคคล ครีเอเตอร์ และธุรกิจ ช่วยด้านการเรียนรู้ ความคิดสร้างสรรค์ การวางแผน และการทำงาน",
+  es:"LumiGo AI es un asistente multilingüe para personas, creadores y empresas que ayuda con el aprendizaje, la creatividad, la planificación y el trabajo.",
+  fr:"LumiGo AI est un assistant multilingue pour les particuliers, les créateurs et les entreprises, dédié à l’apprentissage, à la créativité, à la planification et au travail."
+ };
+ document.title=titles[lang]||titles.vi;
+ const description=descriptions[lang]||descriptions.vi;
+ document.querySelector('meta[name="description"]')?.setAttribute("content",description);
+ document.querySelector('meta[property="og:description"]')?.setAttribute("content",description);
+ document.querySelector('meta[name="twitter:description"]')?.setAttribute("content",description);
+ document.querySelector('meta[property="og:title"]')?.setAttribute("content",document.title);
+ document.querySelector('meta[name="twitter:title"]')?.setAttribute("content",document.title);
+ const locales={vi:"vi_VN",en:"en_US",zh:"zh_CN",ja:"ja_JP",ko:"ko_KR",th:"th_TH",es:"es_ES",fr:"fr_FR"};
+ document.querySelector('meta[property="og:locale"]')?.setAttribute("content",locales[lang]||locales.vi);
+ try{localStorage.setItem("lumigo-language",lang)}catch{}
+}
 let initial="vi";try{initial=localStorage.getItem("lumigo-language")||"vi"}catch{}if(!select.querySelector('option[value="'+initial+'"]'))initial="vi";select.addEventListener("change",()=>apply(select.value));apply(initial);
 const observer=new MutationObserver(records=>{const lang=select.value;for(const rec of records){if(rec.type==="characterData")translateNode(rec.target,lang);for(const n of rec.addedNodes){if(n.nodeType===Node.TEXT_NODE)translateNode(n,lang);else if(n.nodeType===Node.ELEMENT_NODE)scan(n,lang)}}});observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
