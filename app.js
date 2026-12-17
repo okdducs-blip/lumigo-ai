@@ -100,7 +100,7 @@ if(agentRunButton&&agentTaskInput&&agentResult){
   const task=agentTaskInput.value.trim();
   if(!task){agentResult.hidden=false;agentResult.textContent="Hãy mô tả nhiệm vụ trước.";return}
   if(!session){agentResult.hidden=false;agentResult.textContent="Hãy đăng nhập để sử dụng Agent Team.";return}
-  if(!turnstileToken){agentResult.hidden=false;agentResult.textContent="Đang chờ xác minh bảo mật. Hoàn thành xác minh ở khu vực trò chuyện rồi thử lại.";return}
+  if(!turnstileToken){agentResult.hidden=false;agentResult.textContent="Đang chờ xác minh bảo mật. Hoàn thành xác minh ở khu vực trò chuyện rồi thử lại.";turnstileContainer?.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(busy)return;
   busy=true;agentRunButton.disabled=true;agentResult.hidden=false;agentResult.textContent="Đội Agent đang phân tích nhiệm vụ...";
   updateUI();
