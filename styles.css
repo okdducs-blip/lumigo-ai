@@ -301,3 +301,8 @@ html[data-theme="dark"] .hero-beta-note{background:#302b20;border-color:#64532f;
 .studio-safety{font-size:11px!important;line-height:1.6;color:#56745e!important;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f0f8f1}
 html[data-theme="dark"] .studio-safety{color:#b8d9bf!important;background:#1d3328}
 @media(max-width:380px){.site-header{padding-left:12px;padding-right:12px}.brand{font-size:19px}.brand-mark{width:32px;height:32px;font-size:27px}.language-switch select{max-width:112px;font-size:11px;padding:8px 7px}.theme-open{font-size:10px;padding:8px 7px}.header-cta{font-size:11px;padding:9px 11px}}
+
+/* Clearly mark sign-in providers that still require external OAuth setup */
+.social-auth-button:disabled{opacity:.62;cursor:not-allowed;filter:saturate(.55)}
+.provider-note{margin:10px 0 16px;padding:10px 12px;border:1px solid #e5edf5;border-radius:12px;background:#f7faff;color:#68788d;font-size:12px;line-height:1.55;text-align:center}
+html[data-theme="dark"] .provider-note{background:#1a2635;border-color:#30445b;color:#b8c7d8}
