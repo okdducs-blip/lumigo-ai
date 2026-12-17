@@ -321,3 +321,16 @@ test("accepts modern Supabase publishable and secret keys without legacy key var
     globalThis.fetch = originalFetch;
   }
 });
+
+test("exposes a minimal public health check without contacting upstream services", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("health check must not call upstream services"); };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/health"), {});
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual(await response.json(), { status: "ok" });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
