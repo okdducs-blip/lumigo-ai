@@ -41,24 +41,43 @@ export default {
       return json({ error: "Please complete the security check." }, 400, cors);
     }
 
-    const verification = new URLSearchParams({
-      secret: env.TURNSTILE_SECRET_KEY,
-      response: token
-    });
-    const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: verification
-    });
-    const verifyResult = await verifyResponse.json();
-    if (!verifyResult.success) {
-      return json({ error: "Security check failed. Please try again." }, 403, cors);
+    const history = Array.isArray(body.history) ? body.history : [];
+    if (history.length > 10) {
+      return json({ error: "Conversation is too long. Please start a new chat." }, 400, cors);
     }
-    if (env.ALLOWED_HOSTNAME && verifyResult.hostname !== env.ALLOWED_HOSTNAME) {
-      return json({ error: "Security check hostname mismatch." }, 403, cors);
+    const safeHistory = [];
+    let historyLength = 0;
+    for (const item of history) {
+      if (!item || !["user", "assistant"].includes(item.role) ||
+          typeof item.content !== "string" || !item.content.trim() ||
+          item.content.length > 4000) {
+        return json({ error: "Invalid conversation history." }, 400, cors);
+      }
+      historyLength += item.content.length;
+      safeHistory.push({ role: item.role, content: item.content });
+    }
+    if (historyLength > 12000) {
+      return json({ error: "Conversation is too long. Please start a new chat." }, 400, cors);
     }
 
     try {
+      const verification = new URLSearchParams({
+        secret: env.TURNSTILE_SECRET_KEY,
+        response: token
+      });
+      const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: verification
+      });
+      const verifyResult = await verifyResponse.json();
+      if (!verifyResult.success) {
+        return json({ error: "Security check failed. Please try again." }, 403, cors);
+      }
+      if (env.ALLOWED_HOSTNAME && verifyResult.hostname !== env.ALLOWED_HOSTNAME) {
+        return json({ error: "Security check hostname mismatch." }, 403, cors);
+      }
+
       const aiResponse = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: {
@@ -68,7 +87,7 @@ export default {
         body: JSON.stringify({
           model: env.OPENAI_MODEL || "gpt-6-luna",
           instructions: "You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the language used by the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",
-          input: [{ role: "user", content: message }],
+          input: [...safeHistory, { role: "user", content: message }],
           max_output_tokens: 700
         })
       });
@@ -80,7 +99,7 @@ export default {
       if (!answer) return json({ error: "The AI returned an empty response." }, 502, cors);
       return json({ answer }, 200, cors);
     } catch {
-      return json({ error: "The AI service is temporarily unavailable." }, 502, cors);
+      return json({ error: "The AI service is temporarily unavailable. Please try again." }, 502, cors);
     }
   }
 };
