@@ -186,13 +186,14 @@ if(agentRunButton&&agentTaskInput&&agentResult){
   if(!session){agentResult.hidden=false;agentResult.textContent="Hãy đăng nhập để sử dụng Agent Team.";return}
   if(!turnstileToken){agentResult.hidden=false;agentResult.textContent="Đang chờ xác minh bảo mật. Hoàn thành xác minh ở khu vực trò chuyện rồi thử lại.";turnstileContainer?.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(busy)return;
+  const requestSession=session,requestEpoch=sessionEpoch;if(!requestSession?.access_token){agentResult.hidden=false;agentResult.textContent="Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.";return}
   busy=true;agentRunButton.disabled=true;agentResult.hidden=false;agentResult.textContent="Đội Agent đang phân tích nhiệm vụ...";
   updateUI();
-  const requestSession=session,requestEpoch=sessionEpoch;if(!requestSession?.access_token)return;
   const instruction="Bạn là bộ điều phối LumiGo Agent Team. Hãy xử lý yêu cầu bằng cách mô phỏng quy trình phối hợp có cấu trúc giữa 4 vai trò: (1) Research Agent xác định mục tiêu, đối tượng và giả định; (2) Marketing Agent đề xuất thông điệp/kênh/nội dung; (3) Sales Agent đề xuất bước chuyển đổi và chăm sóc; (4) Reviewer kiểm tra rủi ro, tính khả thi và thiếu sót. Trả lời bằng ngôn ngữ người dùng. Nêu rõ giả định, chia kết quả theo từng Agent, sau đó đưa kế hoạch tổng hợp và các bước tiếp theo. Đây là bản thử nghiệm một lượt AI có hướng dẫn theo vai trò, không tuyên bố các Agent độc lập đã tự chạy. Không thực hiện hành động bên ngoài. Mọi đăng bài, gửi tin, gửi email, mua quảng cáo hoặc chi tiền chỉ được đề xuất để người dùng duyệt.";
   try{
-   const response=await sendChatRequest({message:instruction+"\n\nNHIỆM VỤ NGƯỜI DÙNG:\n"+task,history:[],turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value});
+   const response=await sendChatRequest({message:instruction+"\n\nNHIỆM VỤ NGƯỜI DÙNG:\n"+task,history:[],turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value},requestSession);
    const data=await readApiResponse(response);
+   if(requestEpoch!==sessionEpoch||requestSession.user?.id!==session?.user?.id)return;
    if(typeof data.remaining==="number")remainingToday=data.remaining;
    agentResult.textContent=data.answer||"Chưa nhận được kết quả.";
   }catch(error){if(requestEpoch!==sessionEpoch||requestSession.user?.id!==session?.user?.id)return;if(typeof error.remaining==="number")remainingToday=error.remaining;agentResult.textContent=error.message||"Có lỗi khi chạy Agent Team."}
