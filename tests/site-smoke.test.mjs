@@ -101,3 +101,11 @@ test("Worker includes restored quota in unexpected failure responses", () => {
   assert.match(worker, /const refunded=quotaReservation\?await releaseQuota\(base,env,quotaReservation\):null/);
   assert.match(worker, /if\(typeof refunded\?\.remaining==="number"\)payload\.remaining=refunded\.remaining/);
 });
+
+
+test("AI chat and Agent Team share a bounded request timeout", () => {
+  assert.match(app, /async function sendChatRequest\(payload\)/);
+  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),45000\)/);
+  assert.match(app, /finally\{clearTimeout\(timeout\)\}/);
+  assert.equal((app.match(/await sendChatRequest\(/g)||[]).length, 2);
+});
