@@ -146,8 +146,8 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.match(html, /LỘ TRÌNH PHÁT TRIỂN/);
   assert.match(html, /NGHIÊN CỨU & ĐỊNH HƯỚNG/);
   assert.match(html, /LumiGo không đưa ra chẩn đoán y khoa/);
-  const htmlAssets = [...html.matchAll(/(?:src|href)="([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
-  const shellAssets = [...sw.matchAll(/"\\.\\/([^"]+\\?v=[^"]+)"/g)].map(match => match[1]);
+  const htmlAssets = [...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map(match => match[1]);
+  const shellAssets = [...sw.matchAll(/"\.\/([^"]+\?v=[^"]+)"/g)].map(match => match[1]);
   for (const asset of ["styles.css","i18n.js","app.js"]) {
     const htmlRef = htmlAssets.find(value => value.startsWith(asset + "?v="));
     assert.ok(htmlRef, "Missing cache-busted HTML asset " + asset);
