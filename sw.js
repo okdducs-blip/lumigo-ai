@@ -1,27 +1,20 @@
-const CACHE_NAME = "lumigo-shell-v17";
-const SHELL = ["./", "./styles.css?v=83", "./app.js?v=83", "./i18n.js?v=83", "./manifest.webmanifest", "./icon.svg"];
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put("./", copy));
-      return response;
-    }).catch(() => caches.match("./")));
-    return;
-  }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-    }
-    return response;
-  })));
-});
+# LumiGo AI
+
+A responsive landing page for LumiGo AI, using a clean white, blue and gold visual identity.
+
+## Current status
+- Responsive Vietnamese landing page.
+- CSS robot mascot illustration.
+- Feature and introduction sections.
+- GitHub Pages deployment workflow.
+
+## Publish with GitHub Pages
+1. Open **Settings → Pages** in this repository.
+2. Set the build and deployment source to **GitHub Actions**.
+3. Push to `main` or manually run the **Deploy LumiGo AI to GitHub Pages** workflow.
+
+## Important
+The current site is a landing page only. The AI chat, user accounts, subscriptions, payments and email collection are not connected yet. Do not enter API secrets in frontend files. A secure backend and configured provider accounts are required before accepting users or payments.
+
+## AI chat backend
+A Cloudflare Worker backend scaffold is in `worker/index.js`. Setup instructions are in [worker/README.md](worker/README.md). The public chat UI stays disabled until a Worker URL and Turnstile site key are configured in `app.js`. Never commit API keys or Turnstile secret keys.
