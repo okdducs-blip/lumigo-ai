@@ -21,6 +21,13 @@ Never put service-role, OpenAI or Turnstile secret keys in GitHub files or brows
 3. Store the Supabase secret key only as a Worker secret. Prefer the modern `sb_secret_...` key; never put it in browser code or Git. The Worker accepts the legacy service-role variable during migration.
 4. Keep email confirmation enabled if that matches the intended account policy.
 
+## Automated deploy from GitHub
+The repository includes `.github/workflows/worker-deploy.yml`. It runs Worker syntax and regression tests on Worker changes. It deploys automatically only after both GitHub Actions repository secrets exist:
+- `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit permission for the target account)
+- `CLOUDFLARE_ACCOUNT_ID`
+
+The workflow uses Wrangler `--keep-vars` so dashboard-configured non-secret Worker variables are retained. Existing Worker secrets must remain configured in Cloudflare. If the two GitHub secrets are missing, tests still run and the deploy job is skipped with a warning; no runtime deployment is claimed.
+
 ## Deploy
 Open Cloudflare > Workers & Pages > `lumigo-ai-api`. Deploy the contents of `worker/index.js`, preserving the configured variables and secrets.
 
