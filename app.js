@@ -110,10 +110,7 @@ if(agentRunButton&&agentTaskInput&&agentResult){
   updateUI();
   const instruction="Bạn là bộ điều phối LumiGo Agent Team. Hãy xử lý yêu cầu bằng cách mô phỏng quy trình phối hợp có cấu trúc giữa 4 vai trò: (1) Research Agent xác định mục tiêu, đối tượng và giả định; (2) Marketing Agent đề xuất thông điệp/kênh/nội dung; (3) Sales Agent đề xuất bước chuyển đổi và chăm sóc; (4) Reviewer kiểm tra rủi ro, tính khả thi và thiếu sót. Trả lời bằng ngôn ngữ người dùng. Nêu rõ giả định, chia kết quả theo từng Agent, sau đó đưa kế hoạch tổng hợp và các bước tiếp theo. Đây là bản thử nghiệm một lượt AI có hướng dẫn theo vai trò, không tuyên bố các Agent độc lập đã tự chạy. Không thực hiện hành động bên ngoài. Mọi đăng bài, gửi tin, gửi email, mua quảng cáo hoặc chi tiền chỉ được đề xuất để người dùng duyệt.";
   try{
-   const response=await sendChatRequest({message:instruction+"
-
-NHIỆM VỤ NGƯỜI DÙNG:
-"+task,history:[],turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value});
+   const response=await sendChatRequest({message:instruction+"\n\nNHIỆM VỤ NGƯỜI DÙNG:\n"+task,history:[],turnstileToken,locale:document.documentElement.lang||"vi",model:modelSelect.value});
    const data=await readApiResponse(response);
    if(typeof data.remaining==="number")remainingToday=data.remaining;
    agentResult.textContent=data.answer||"Chưa nhận được kết quả.";
