@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+const source = await readFile(new URL("./index.js", import.meta.url), "utf8");
+const worker = (await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"))).default;
+
+const env = {
+  ALLOWED_ORIGIN: "https://okdducs-blip.github.io",
+  ALLOWED_HOSTNAME: "okdducs-blip.github.io",
+  OPENAI_API_KEY: "test-openai-key",
+  TURNSTILE_SECRET_KEY: "test-turnstile-key",
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
+  SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key"
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+function makeRequest() {
+  return new Request("https://worker.example/api/chat", {
+    method: "POST",
+    headers: {
+      Origin: env.ALLOWED_ORIGIN,
+      Authorization: "Bearer test-session",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: "Xin chào",
+      model: "gpt-6-luna",
+      locale: "vi",
+      turnstileToken: "valid-turnstile-token",
+      history: []
+    })
+  });
+}
+
+test("refunds reserved quota when the AI provider returns an error", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push({ url: String(url), options });
+    if (String(url).endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (String(url).includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (String(url).endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-18" });
+    if (String(url) === "https://api.openai.com/v1/responses") return jsonResponse({ error: { message: "provider unavailable" } }, 500);
+    if (String(url).endsWith("/rpc/release_daily_quota")) return jsonResponse({ refunded: true, remaining: 10 });
+    throw new Error("Unexpected URL: " + url);
+  };
+
+  try {
+    const response = await worker.fetch(makeRequest(), env);
+    const body = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(body.error, /free use has been restored/i);
+    const refund = calls.find(call => call.url.endsWith("/rpc/release_daily_quota"));
+    assert.ok(refund, "refund RPC should be called after provider failure");
+    assert.deepEqual(JSON.parse(refund.options.body), {
+      p_user_id: "00000000-0000-0000-0000-000000000001",
+      p_usage_date: "2026-12-18"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("does not call external services when the request origin is not allowed", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => {
+    called = true;
+    throw new Error("fetch should not be called");
+  };
+
+  try {
+    const request = new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: {
+        Origin: "https://attacker.example",
+        Authorization: "Bearer test-session",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: "hello", turnstileToken: "x" })
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 403);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
