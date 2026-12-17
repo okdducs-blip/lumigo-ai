@@ -25,7 +25,9 @@ async function signInWithProvider(provider){
   const result=await supabaseClient.auth.signInWithOAuth({provider,options});
   if(result.error)throw result.error;
  }catch(error){
-  const providerName=provider==="apple"?"Apple":"Google";\n  const detail=String(error.message||"");\n  accountStatus.textContent=detail.includes("Unsupported provider")?"Đăng nhập bằng "+providerName+" chưa khả dụng vì nhà cung cấp chưa được bật trong Supabase. Đăng nhập bằng email vẫn dùng được.":"Không thể đăng nhập bằng "+providerName+": "+(detail||"Lỗi không xác định");
+  const providerName=provider==="apple"?"Apple":"Google";
+  const detail=String(error.message||"");
+  accountStatus.textContent=detail.includes("Unsupported provider")?"Đăng nhập bằng "+providerName+" chưa khả dụng vì nhà cung cấp chưa được bật trong Supabase. Đăng nhập bằng email vẫn dùng được.":"Không thể đăng nhập bằng "+providerName+": "+(detail||"Lỗi không xác định");
   appleButton.disabled=false;googleButton.disabled=false;
  }
 }
