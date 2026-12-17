@@ -197,14 +197,14 @@ test("password recovery messages are translated for all seven non-Vietnamese loc
   const end = i18n.indexOf("function translateValue", start);
   assert.ok(start >= 0 && end > start);
   const block = i18n.slice(start, end);
-  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
-    const localeStart = block.indexOf(locale + ":{");
-    assert.ok(localeStart >= 0, "Missing password recovery translations for " + locale);
-    const localeEnd = block.indexOf("\n},", localeStart);
-    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
-    for (const phrase of ["Quên mật khẩu?","Đặt lại mật khẩu","Mật khẩu mới · ít nhất 8 ký tự","Đang cập nhật mật khẩu..."]) {
-      assert.ok(localeBlock.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
-    }
+  const locales = ["en","zh","ja","ko","th","es","fr"];
+  for (let index=0;index<locales.length;index++) {
+    const locale=locales[index];
+    const localeStart=block.indexOf(locale+":{");
+    assert.ok(localeStart>=0,"Missing translations for "+locale);
+    const nextLocale=index+1<locales.length?block.indexOf(locales[index+1]+":{",localeStart+locale.length+2):-1;
+    const localeBlock=block.slice(localeStart,nextLocale<0?undefined:nextLocale);
+    for(const phrase of ["Quên mật khẩu?","Đặt lại mật khẩu","Mật khẩu mới · ít nhất 8 ký tự","Đang cập nhật mật khẩu..."])assert.ok(localeBlock.includes(JSON.stringify(phrase)),"Missing "+phrase+" in "+locale);
   }
 });
 
@@ -224,13 +224,13 @@ test("voice controls and status messages have translations in all seven non-Viet
   const end = i18n.indexOf("function translateValue", start);
   assert.ok(start >= 0 && end > start);
   const block = i18n.slice(start, end);
-  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
-    const localeStart = block.indexOf(locale + ":{");
-    assert.ok(localeStart >= 0, "Missing voice translations for " + locale);
-    const localeEnd = block.indexOf("\n},", localeStart);
-    const localeBlock = block.slice(localeStart, localeEnd < 0 ? undefined : localeEnd);
-    for (const phrase of ["Nhập bằng giọng nói","Đọc câu trả lời","Đang đọc câu trả lời...","Đã đọc xong câu trả lời."]) {
-      assert.ok(localeBlock.includes(JSON.stringify(phrase)), "Missing " + phrase + " in " + locale);
-    }
+  const locales = ["en","zh","ja","ko","th","es","fr"];
+  for (let index=0;index<locales.length;index++) {
+    const locale=locales[index];
+    const localeStart=block.indexOf(locale+":{");
+    assert.ok(localeStart>=0,"Missing translations for "+locale);
+    const nextLocale=index+1<locales.length?block.indexOf(locales[index+1]+":{",localeStart+locale.length+2):-1;
+    const localeBlock=block.slice(localeStart,nextLocale<0?undefined:nextLocale);
+    for(const phrase of ["Nhập bằng giọng nói","Đọc câu trả lời","Đang đọc câu trả lời...","Đã đọc xong câu trả lời."])assert.ok(localeBlock.includes(JSON.stringify(phrase)),"Missing "+phrase+" in "+locale);
   }
 });
