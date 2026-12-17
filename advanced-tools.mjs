@@ -46,22 +46,23 @@ export function optimizeSchedule(raw,capacity){
  }
  return {days,totalHours:Number(tasks.reduce((sum,t)=>sum+t.hours,0).toFixed(2)),taskCount:tasks.length,method:"priority-first greedy scheduling"};
 }
-function show(id,text){const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=text}}
-const scanButton=document.getElementById("security-scan");
-scanButton?.addEventListener("click",()=>{
- const source=document.getElementById("security-source").value;
- try{
-  const result=scanSource(source);
-  if(!source.trim()){show("security-results","Hãy dán mã nguồn hoặc cấu hình để quét.");return}
-  const header="Đã quét "+result.scannedLines+" dòng · Nguy cơ cao: "+result.counts.high+" · Cần xem xét: "+result.counts.medium;
-  const detail=result.findings.length?result.findings.map(f=>"["+f.severity.toUpperCase()+"] Dòng "+f.line+" — "+f.title+"\nKhuyến nghị: "+f.fix).join("\n\n"):"Không phát hiện mẫu rủi ro trong danh sách kiểm tra cơ bản.";
-  show("security-results",header+"\n\n"+detail+"\n\nLưu ý: kết quả chỉ là dấu hiệu tĩnh, cần người có chuyên môn xác minh.");
- }catch(error){show("security-results",error.message)}
-});
-document.getElementById("optimizer-run")?.addEventListener("click",()=>{
- try{
-  const result=optimizeSchedule(document.getElementById("optimizer-tasks").value,document.getElementById("optimizer-capacity").value);
-  const detail=result.days.map(day=>"Ngày "+day.number+" ("+day.used+" giờ)\n"+day.items.map(item=>"• "+item.name+" — "+item.hours+" giờ · ưu tiên "+item.priority).join("\n")).join("\n\n");
-  show("optimizer-results","Đã sắp xếp "+result.taskCount+" công việc · Tổng "+result.totalHours+" giờ · "+result.days.length+" ngày\nPhương pháp: heuristic ưu tiên cao trước.\n\n"+detail);
- }catch(error){show("optimizer-results",error.message)}
-});
+if(typeof document!=="undefined"){
+ const show=(id,text)=>{const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=text}};
+ document.getElementById("security-scan")?.addEventListener("click",()=>{
+  const source=document.getElementById("security-source").value;
+  try{
+   const result=scanSource(source);
+   if(!source.trim()){show("security-results","Hãy dán mã nguồn hoặc cấu hình để quét.");return}
+   const header="Đã quét "+result.scannedLines+" dòng · Nguy cơ cao: "+result.counts.high+" · Cần xem xét: "+result.counts.medium;
+   const detail=result.findings.length?result.findings.map(f=>"["+f.severity.toUpperCase()+"] Dòng "+f.line+" — "+f.title+"\\nKhuyến nghị: "+f.fix).join("\\n\\n"):"Không phát hiện mẫu rủi ro trong danh sách kiểm tra cơ bản.";
+   show("security-results",header+"\\n\\n"+detail+"\\n\\nLưu ý: kết quả chỉ là dấu hiệu tĩnh, cần người có chuyên môn xác minh.");
+  }catch(error){show("security-results",error.message)}
+ });
+ document.getElementById("optimizer-run")?.addEventListener("click",()=>{
+  try{
+   const result=optimizeSchedule(document.getElementById("optimizer-tasks").value,document.getElementById("optimizer-capacity").value);
+   const detail=result.days.map(day=>"Ngày "+day.number+" ("+day.used+" giờ)\\n"+day.items.map(item=>"• "+item.name+" — "+item.hours+" giờ · ưu tiên "+item.priority).join("\\n")).join("\\n\\n");
+   show("optimizer-results","Đã sắp xếp "+result.taskCount+" công việc · Tổng "+result.totalHours+" giờ · "+result.days.length+" ngày\\nPhương pháp: heuristic ưu tiên cao trước.\\n\\n"+detail);
+  }catch(error){show("optimizer-results",error.message)}
+ });
+}
