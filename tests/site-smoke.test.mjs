@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const worker = await readFile(new URL("../worker/index.js", import.meta.url), "utf8");
+const i18n = await readFile(new URL("../i18n.js", import.meta.url), "utf8");
+const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+
+test("HTML has unique IDs and every app.js ID lookup exists", () => {
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual([...new Set(duplicates)], [], "HTML must not contain duplicate IDs");
+  const idSet = new Set(ids);
+  const lookups = [...app.matchAll(/\$\(["']([^"']+)["']\)/g)].map(match => match[1]);
+  const missing = [...new Set(lookups.filter(id => !idSet.has(id)))];
+  assert.deepEqual(missing, [], "app.js must only look up IDs present in index.html");
+});
+
+test("all local script, stylesheet, manifest and service-worker assets exist", async () => {
+  const refs = [
+    ...html.matchAll(/(?:src|href)=["']([^"']+)["']/g),
+    ...sw.matchAll(/["']\.\/([^"'?]+)(?:\?[^"']*)?["']/g)
+  ].map(match => match[1]).filter(value =>
+    !/^(?:https?:|#|mailto:|tel:|data:)/i.test(value)
+  );
+  const paths = [...new Set(refs.map(value => value.split("?")[0].replace(/^\.\//, "").replace(/^\//, "")))];
+  for (const path of paths) {
+    if (!path || path.includes(":")) continue;
+    await access(new URL("../" + path, import.meta.url));
+  }
+});
+
+test("frontend model options and Worker allowlist stay aligned", () => {
+  const frontend = [...html.matchAll(/<option value="(gpt-[^"]+)"/g)].map(match => match[1]).sort();
+  const backendBlock = worker.match(/function allowedModel\(value\)\{return new Set\(\[([^\]]+)\]\)/);
+  assert.ok(backendBlock, "Worker model allowlist must exist");
+  const backend = [...backendBlock[1].matchAll(/"([^"]+)"/g)].map(match => match[1]).sort();
+  assert.deepEqual(frontend, backend);
+});
+
+test("the language selector and translation dictionaries cover every advertised locale", () => {
+  const advertised = [...html.matchAll(/<option value="(vi|en|zh|ja|ko|th|es|fr)"/g)].map(match => match[1]);
+  for (const locale of advertised) {
+    if (locale === "vi") continue;
+    assert.match(i18n, new RegExp(locale + ":\\{"), "Missing translation dictionary for " + locale);
+    assert.match(i18n, new RegExp('"' + locale + '":\\{'), "Missing current-page copy for " + locale);
+  }
+});
