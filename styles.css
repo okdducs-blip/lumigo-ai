@@ -164,3 +164,17 @@ footer>a:last-child{font-size:11px;color:#6d8298}
  .site-header nav a{font-size:10px;white-space:nowrap}
  .language-switch{margin-left:auto;margin-right:8px}
 }
+
+
+/* Social sign-in: Apple ID and Google */
+.social-auth{display:grid;gap:10px;margin:16px 0 4px}
+.social-auth[hidden]{display:none}
+.social-auth-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #d9e3ed;border-radius:13px;background:#fff;color:#172b42;font:700 13px 'DM Sans',sans-serif;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.social-auth-button:hover{transform:translateY(-1px);border-color:#a9c9e8;box-shadow:0 7px 18px #174b7b12}
+.social-auth-button:disabled{opacity:.55;cursor:wait;transform:none}
+.apple-mark{font-size:0;width:17px;height:19px;position:relative;display:inline-block}
+.apple-mark:before{content:"";position:absolute;left:2px;top:5px;width:13px;height:13px;background:#111;border-radius:45% 45% 48% 48%}
+.apple-mark:after{content:"";position:absolute;left:10px;top:1px;width:6px;height:4px;background:#111;border-radius:6px 0 6px 0;transform:rotate(-35deg)}
+.google-mark{font:800 19px Arial,sans-serif;color:#4285f4}
+.auth-divider{display:flex;align-items:center;gap:13px;margin:17px 0;color:#94a3b8;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#e8eef5}
