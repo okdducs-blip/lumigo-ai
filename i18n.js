@@ -80,6 +80,16 @@ fr:{"Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo vid
 };
 for(const [lang,dict] of Object.entries(VIDEO_NOTICE_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
 
+const ACCENT_LABEL_TRANSLATIONS={
+ja:{"Chọn màu chủ đạo":"テーマカラーを選択"},
+ko:{"Chọn màu chủ đạo":"테마 색상 선택"},
+th:{"Chọn màu chủ đạo":"เลือกสีหลัก"},
+es:{"Chọn màu chủ đạo":"Elegir color principal"},
+fr:{"Chọn màu chủ đạo":"Choisir la couleur principale"}
+};
+for(const [lang,dict] of Object.entries(ACCENT_LABEL_TRANSLATIONS))Object.assign(NORMALIZED[lang],dict);
+
+
 
 
 function translateValue(original,lang){
