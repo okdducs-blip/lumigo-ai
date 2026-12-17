@@ -140,6 +140,13 @@ test("Advanced Intelligence section presents all six pillars with honest rollout
   assert.ok(html.includes("i18n.js?v=95"));
   assert.match(sw, /lumigo-shell-v37/);\n  assert.ok(html.includes("app.js?v=97"));
 });
+test("chat-ready status has translations in every supported locale", () => {
+  const block = i18n.slice(i18n.indexOf("const READY_STATUS_TRANSLATIONS="), i18n.indexOf("for(const [lang,dict] of Object.entries(READY_STATUS_TRANSLATIONS))"));
+  for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
+    assert.match(block, new RegExp(locale + ":\\\\{"));
+    assert.ok(block.includes(JSON.stringify("Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày")), "Missing Vietnamese source status");
+  }
+});
 test("Advanced Intelligence copy is translated for all supported languages", () => {
   const copy = i18n.slice(i18n.indexOf("const CURRENT_COPY="));
   for (const locale of ["en","zh","ja","ko","th","es","fr"]) {
