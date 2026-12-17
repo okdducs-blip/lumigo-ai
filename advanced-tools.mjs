@@ -21,7 +21,7 @@ export function scanSource(source){
 export function optimizeSchedule(raw,capacity){
  if(typeof raw!=="string"||raw.length>6000)throw new RangeError("Task input must be at most 6 KB");
  const daily=Number(capacity);
- if(!Number.isFinite(daily)||daily<0.01||daily>24||Math.abs(daily*100-Math.round(daily*100))>1e-7)throw new RangeError("Daily capacity must be between 0.01 and 24 hours, with at most 2 decimal places");
+ if(!Number.isFinite(daily)||daily<1||daily>24||Math.abs(daily*100-Math.round(daily*100))>1e-7)throw new RangeError("Daily capacity must be between 1 and 24 hours, with at most 2 decimal places");
  const dailyUnits=Math.round(daily*100);
  const tasks=raw.split(/\r?\n/).map((line,index)=>{
   if(!line.trim())return null;
