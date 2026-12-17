@@ -81,3 +81,10 @@ test("account controls have distinct actions and iPhone-friendly input semantics
   assert.match(html, /id="auth-email"[^>]*required/);
   assert.match(html, /id="auth-password"[^>]*required/);
 });
+
+
+test("frontend handles non-JSON API responses without exposing a raw JSON parse error", () => {
+  assert.match(app, /async function readApiResponse\(response\)/);
+  assert.match(app, /Máy chủ trả về dữ liệu không hợp lệ/);
+  assert.equal((app.match(/readApiResponse\(response\)/g)||[]).length, 2);
+});
