@@ -18,7 +18,7 @@ Never put service-role, OpenAI or Turnstile secret keys in GitHub files or brows
 ## Supabase setup
 1. Run the complete `supabase/schema.sql` script in the Supabase SQL Editor.
 2. Use the project URL and publishable/anon key in `app.js` and as Worker variables.
-3. Store the Supabase secret key only as a Worker secret. Prefer the modern `sb_secret_...` key; never put it in browser code or Git. The Worker accepts the legacy service-role variable during migration.
+3. Store the Supabase secret key only as a Worker secret. Prefer the modern `sb_secret_...` key; never put it in browser code or Git. The Worker sends this opaque key in the `apikey` header only (it is not a JWT), while legacy JWT-based `service_role` keys are sent in both `apikey` and `Authorization: Bearer`.
 4. Keep email confirmation enabled if that matches the intended account policy.
 
 ## Automated deploy from GitHub
