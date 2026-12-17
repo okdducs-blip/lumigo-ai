@@ -11,14 +11,59 @@ const MODEL_IDS=["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"];
 try{const savedModel=localStorage.getItem("lumigo-model");if(MODEL_IDS.includes(savedModel))modelSelect.value=savedModel}catch{}
 modelSelect.addEventListener("change",()=>{try{localStorage.setItem("lumigo-model",modelSelect.value)}catch{}});
 const conversation=[];
+const voiceInputButton=$("voice-input-button"),voiceReadButton=$("voice-read-button"),voiceStatus=$("voice-status");
+let voiceRecognition=null,lastAssistantAnswer="";
 const configured=()=>SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_ANON_KEY.includes("PASTE_");
 let supabaseClient=null,supabaseInitError="";try{if(configured()&&window.supabase&&typeof window.supabase.createClient==="function"){supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}else if(!window.supabase){supabaseInitError="Không tải được thư viện Supabase từ CDN."}else{supabaseInitError="Thư viện Supabase không tương thích."}}catch(error){supabaseInitError=error.message||"Không khởi tạo được Supabase."}
 async function readApiResponse(response){const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw new Error("Máy chủ trả về dữ liệu không hợp lệ (HTTP "+response.status+"). Hãy thử lại sau.")}if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Máy chủ trả về dữ liệu không hợp lệ (HTTP "+response.status+"). Hãy thử lại sau.");if(!response.ok){const error=new Error(typeof data.error==="string"&&data.error?data.error:"Yêu cầu thất bại (HTTP "+response.status+").");if(typeof data.remaining==="number"&&Number.isFinite(data.remaining))error.remaining=data.remaining;throw error}if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("Máy chủ chưa trả về nội dung câu trả lời hợp lệ. Hãy thử lại.");return data}
 async function sendChatRequest(payload){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),55000);try{return await fetch(LUMIGO_API_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify(payload),signal:controller.signal})}catch(error){if(error.name==="AbortError")throw new Error("Yêu cầu mất quá nhiều thời gian. Hãy thử lại; lượt miễn phí sẽ được hoàn lại nếu máy chủ xác nhận hoàn lượt.");throw error}finally{clearTimeout(timeout)}}
 function clearConversation(){conversation.length=0;while(messages&&messages.children.length>1)messages.removeChild(messages.lastElementChild)}
 function setSession(next){const nextUserId=next?.user?.id||null;if(activeUserId!==nextUserId){if(activeUserId!==null)clearConversation();remainingToday=null}activeUserId=nextUserId;session=next}
-function addMessage(text,who){const row=document.createElement("div");row.className=who==="user"?"message user-message":"message assistant-message";if(who!=="user"){const avatar=document.createElement("span");avatar.className="message-avatar";avatar.textContent="∞";row.appendChild(avatar)}const bubble=document.createElement("p");bubble.textContent=text;row.appendChild(bubble);messages.appendChild(row);messages.scrollTop=messages.scrollHeight}
-function updateUI(){const signedIn=!!session,recovery=passwordRecoveryMode;$("social-auth").hidden=signedIn||recovery;input.disabled=!signedIn||busy;send.disabled=!signedIn||busy||!turnstileToken;if(!signedIn)status.textContent="Đăng nhập để trò chuyện";else if(!turnstileToken)status.textContent="Đang chờ xác minh bảo mật";else status.textContent=busy?"LumiGo đang trả lời...":typeof remainingToday==="number"?"Còn "+remainingToday+" lượt hôm nay.":"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày";$("logout-button").hidden=!signedIn;$("signup-button").hidden=signedIn||recovery;$("login-button").hidden=signedIn||recovery;$("forgot-password-button").hidden=signedIn||recovery;$("save-new-password-button").hidden=!recovery;$("auth-password").setAttribute("autocomplete",recovery?"new-password":"current-password");$("auth-password").placeholder=recovery?"Mật khẩu mới · ít nhất 8 ký tự":"Ít nhất 8 ký tự"}
+function addMessage(text,who){if(who!=="user")lastAssistantAnswer=text;const row=document.createElement("div");row.className=who==="user"?"message user-message":"message assistant-message";if(who!=="user"){const avatar=document.createElement("span");avatar.className="message-avatar";avatar.textContent="∞";row.appendChild(avatar)}const bubble=document.createElement("p");bubble.textContent=text;row.appendChild(bubble);messages.appendChild(row);messages.scrollTop=messages.scrollHeight}
+function updateUI(){const signedIn=!!session,recovery=passwordRecoveryMode;$("social-auth").hidden=signedIn||recovery;input.disabled=!signedIn||busy;send.disabled=!signedIn||busy||!turnstileToken;if(!signedIn)status.textContent="Đăng nhập để trò chuyện";else if(!turnstileToken)status.textContent="Đang chờ xác minh bảo mật";else status.textContent=busy?"LumiGo đang trả lời...":typeof remainingToday==="number"?"Còn "+remainingToday+" lượt hôm nay.":"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày";$("logout-button").hidden=!signedIn;$("signup-button").hidden=signedIn||recovery;$("login-button").hidden=signedIn||recovery;$("forgot-password-button").hidden=signedIn||recovery;$("save-new-password-button").hidden=!recovery;$("auth-password").setAttribute("autocomplete",recovery?"new-password":"current-password");$("auth-password").placeholder=recovery?"Mật khẩu mới · ít nhất 8 ký tự":"Ít nhất 8 ký tự";if(voiceReadButton)voiceReadButton.disabled=!lastAssistantAnswer||busy||!(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function");if(voiceInputButton)voiceInputButton.disabled=busy||!voiceRecognition}
+
+const voiceLocale=()=>({vi:"vi-VN",en:"en-US",zh:"zh-CN",ja:"ja-JP",ko:"ko-KR",th:"th-TH",es:"es-ES",fr:"fr-FR"}[document.documentElement.lang]||"vi-VN");
+if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){
+ voiceReadButton.disabled=true;
+ voiceReadButton.addEventListener("click",()=>{
+  if(!lastAssistantAnswer)return;
+  if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();voiceStatus.textContent="Đã dừng đọc câu trả lời.";return}
+  const utterance=new SpeechSynthesisUtterance(lastAssistantAnswer);
+  utterance.lang=voiceLocale();
+  utterance.onstart=()=>{voiceStatus.textContent="Đang đọc câu trả lời...";};
+  utterance.onend=()=>{voiceStatus.textContent="Đã đọc xong câu trả lời.";};
+  utterance.onerror=()=>{voiceStatus.textContent="Không thể phát giọng nói trên thiết bị này.";};
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+ });
+}else{
+ voiceReadButton.disabled=true;
+ voiceStatus.textContent="Trình duyệt này chưa hỗ trợ đọc câu trả lời bằng giọng nói.";
+}
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognitionAPI){
+ voiceRecognition=new SpeechRecognitionAPI();
+ voiceRecognition.continuous=false;
+ voiceRecognition.interimResults=false;
+ voiceRecognition.maxAlternatives=1;
+ voiceRecognition.onstart=()=>{voiceStatus.textContent="Đang nghe. Hãy nói nội dung bạn muốn gửi.";};
+ voiceRecognition.onresult=event=>{
+  const transcript=event.results?.[0]?.[0]?.transcript||"";
+  if(transcript){input.value=transcript;input.dispatchEvent(new Event("input",{bubbles:true}));voiceStatus.textContent="Đã nhận giọng nói. Hãy kiểm tra nội dung trước khi gửi.";}
+ };
+ voiceRecognition.onerror=event=>{
+  voiceStatus.textContent=event.error==="not-allowed"?"Bạn chưa cấp quyền microphone. Hãy cho phép trong cài đặt trình duyệt.":"Không nhận diện được giọng nói. Hãy thử lại hoặc nhập bằng bàn phím.";
+ };
+ voiceRecognition.onend=()=>updateUI();
+ voiceInputButton.addEventListener("click",()=>{
+  if(!voiceRecognition)return;
+  voiceRecognition.lang=voiceLocale();
+  try{voiceRecognition.start()}catch{voiceStatus.textContent="Microphone đang bận. Hãy thử lại sau."}
+ });
+}else{
+ voiceInputButton.disabled=true;
+ voiceStatus.textContent="Trình duyệt chưa hỗ trợ nhập giọng nói. Bạn vẫn có thể nghe câu trả lời nếu thiết bị hỗ trợ.";
+}
 async function refreshSession(){if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa khởi tạo được Supabase. Kiểm tra cấu hình và kết nối mạng.";updateUI();return}accountStatus.textContent="Đang kết nối Supabase...";let timeoutId;try{const result=await Promise.race([supabaseClient.auth.getSession(),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("Kết nối Supabase quá thời gian chờ.")),12000)})]);if(result.error)throw result.error;setSession(result.data.session);accountStatus.textContent=session?"Đã đăng nhập: "+session.user.email:"Chưa đăng nhập. Tạo tài khoản hoặc đăng nhập."}catch(error){accountStatus.textContent="Không kiểm tra được tài khoản: "+(error.message||"Lỗi kết nối")+". Hãy tải lại trang và thử lại."}finally{clearTimeout(timeoutId)}updateUI()}
 async function signInWithProvider(provider){
  if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
