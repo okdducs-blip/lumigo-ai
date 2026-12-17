@@ -219,3 +219,34 @@ html[data-theme="dark"] .closing-cta{box-shadow:0 15px 40px #0003}
 
 /* Choose an AI model */
 .model-picker{display:grid;grid-template-columns:1fr;gap:7px;margin:14px 20px 0;padding:13px 15px;border:1px solid #e2ebf5;border-radius:15px;background:#f8fbff}.model-picker label{font-size:12px;font-weight:800;color:#294d70}.model-picker select{width:100%;padding:12px 13px;border:1px solid #d5e3f1;border-radius:11px;background:#fff;color:#173653;font:600 13px 'DM Sans',sans-serif}.model-picker small{font-size:10px;line-height:1.5;color:#71859a}html[data-theme="dark"] .model-picker{background:#1b2a3b;border-color:#34465c}html[data-theme="dark"] .model-picker label{color:#dceaff}html[data-theme="dark"] .model-picker select{background:#111c29;color:#edf4ff;border-color:#34465c}html[data-theme="dark"] .model-picker small{color:#a7b5c7}@media(max-width:760px){.model-picker{margin:12px 10px 0;padding:12px}}
+
+/* LumiGo AI Studio: video creation and coordinated agent workspace */
+.studio-section{padding-top:82px;padding-bottom:86px}
+.studio-lead{max-width:650px;margin:0 auto 32px;color:var(--muted);font-size:14px}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.studio-card{padding:27px;border:1px solid #e2edf7;border-radius:23px;background:#fff;box-shadow:0 16px 42px #174b7b0b}
+.studio-card-top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:17px}
+.studio-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#edf6ff;color:#2477d4;font-size:21px}
+.studio-tag{font-size:9px;letter-spacing:1px;font-weight:800;color:#9b7829;background:#fff7df;border-radius:30px;padding:7px 9px}
+.studio-card h3{font:800 21px Manrope,sans-serif;color:var(--navy);margin:0 0 8px}
+.studio-card>p{font-size:12px;line-height:1.7;color:var(--muted)}
+.video-mode{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}
+.video-mode label{padding:9px 12px;border:1px solid #dce8f3;border-radius:11px;font-size:12px;font-weight:700;color:#315b83}
+.studio-label{display:block;margin:13px 0 6px;font-size:12px;font-weight:800;color:var(--navy)}
+.studio-card textarea,.studio-file{display:block;width:100%;padding:12px;border:1px solid #dce8f3;border-radius:12px;background:#fbfdff;color:var(--ink);font:13px 'DM Sans',sans-serif}
+.studio-card textarea{resize:vertical;min-height:78px}
+.studio-file{font-size:11px}
+.studio-note{font-size:10px!important;color:#8b6d2c!important;background:#fff9e9;padding:10px 12px;border-radius:10px;margin:13px 0}
+.studio-button{width:100%;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(115deg,#287fd4,#165aa8);color:white;font:800 12px 'DM Sans',sans-serif;cursor:pointer}
+.studio-button:disabled{opacity:.65;cursor:not-allowed}
+.agent-roster{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+.agent-roster span{padding:7px 10px;border-radius:20px;background:#eef6ff;color:#315b83;font-size:10px;font-weight:800}
+.agent-safety{font-size:10px!important;color:#56745e!important;margin-top:12px}
+.agent-result{margin-top:14px;padding:14px;border:1px solid #dce8f3;border-radius:13px;background:#f7fbff;color:#29445e;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:430px;overflow:auto}
+.agent-result[hidden]{display:none}
+html[data-theme="dark"] .studio-card{background:#182333;border-color:#34465c}
+html[data-theme="dark"] .studio-card h3,html[data-theme="dark"] .studio-label{color:#e4efff}
+html[data-theme="dark"] .studio-card>p{color:#a7b5c7}
+html[data-theme="dark"] .studio-card textarea,html[data-theme="dark"] .studio-file{background:#111c29;border-color:#34465c;color:#edf4ff}
+html[data-theme="dark"] .agent-result{background:#111c29;border-color:#34465c;color:#dceaff}
+@media(max-width:760px){.studio-section{padding:62px 18px}.studio-grid{grid-template-columns:1fr}.studio-card{padding:21px}.studio-tag{font-size:8px}}
