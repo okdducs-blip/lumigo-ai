@@ -464,7 +464,7 @@ test("mobile header has a compact grid and respects reduced-motion settings", as
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("hero robot artwork and motion overlays are cached and respect reduced-motion", () => {
+test("hero robot artwork and motion overlays are cached and respect reduced-motion", async () => {
   assert.match(html, /assets\/lumigo-robot-hero\.webp/);
   assert.match(html, /lg-mascot-eye-blink/);
   assert.match(html, /lg-mascot-globe-orbit/);
