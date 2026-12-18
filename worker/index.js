@@ -49,13 +49,36 @@ export default {
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:"You are LumiGo AI, a helpful, clear and friendly assistant. Reply in the user-selected language when possible (locale: "+locale+"); if the user writes in another language, follow the user. Be honest about uncertainty. Do not claim to perform actions you cannot perform.",input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
-   const data=await ai.json();
-   if(!ai.ok){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI provider could not complete the request. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
-   const answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
-   if(!answer){const refunded=await releaseQuota(base,env,quotaReservation);quotaReservation=null;return json({error:"The AI returned an empty response. Your free use has been restored when possible.",remaining:refunded?.remaining??remaining},502,cors)}
+   const mode=body.mode===undefined?"chat":body.mode;
+   if(!["chat","agent_team"].includes(mode))return json({error:"Unsupported request mode."},400,cors);
+   if(mode==="agent_team"&&imageData)return json({error:"Agent Team currently accepts text tasks only."},400,cors);
+   const baseInstructions="You are LumiGo AI. Reply in the user's language (locale: "+locale+"). Be concise, specific, honest about uncertainty, and do not claim external actions.";
+   let answer="";
+   if(mode==="agent_team"){
+    const roles=[
+     ["Research Agent","Analyze the task, goals, target users, constraints, unknowns and assumptions. Give evidence-aware findings and key questions."],
+     ["Strategy Agent","Develop a practical strategy, priorities, positioning and a realistic step-by-step plan. Avoid unsupported claims."],
+     ["Execution Agent","Turn the strategy into concrete actions, deliverables, sequence and measurable success criteria."],
+     ["Reviewer Agent","Independently critique the approach. Identify risks, legal/privacy/security concerns, costs, dependencies and missing steps; recommend corrections."]
+    ];
+    const results=await Promise.all(roles.map(async([name,brief])=>{
+     const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions+" You are the "+name+". Work independently; do not impersonate other roles. "+brief+" Never execute external actions or spend money.",input:message,max_output_tokens:350}),signal:AbortSignal.timeout(30000)});
+     const data=await response.json();
+     if(!response.ok)throw new Error("Agent provider request failed");
+     const output=typeof data.output_text==="string"?data.output_text:extractText(data.output);
+     if(!output)throw new Error("Agent returned an empty response");
+     return "## "+name+"\\n"+output;
+    }));
+    answer=results.join("\\n\\n");
+   }else{
+    const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions,input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
+    const data=await ai.json();
+    if(!ai.ok)throw new Error("AI provider request failed");
+    answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
+    if(!answer)throw new Error("AI returned an empty response");
+   }
    quotaReservation=null;
-   return json({answer,remaining},200,cors);
+   return json({answer,remaining,mode},200,cors);
   }catch{
    const refunded=quotaReservation?await releaseQuota(base,env,quotaReservation):null;
    quotaReservation=null;
