@@ -1,12 +1,14 @@
 name = "lumigo-ai-api"
 main = "worker/index.js"
 compatibility_date = "2026-12-17"
+preview_urls = true
 
 [vars]
 OPENAI_MODEL = "gpt-6-luna"
 ALLOWED_ORIGIN = "https://okdducs-blip.github.io"
 ALLOWED_HOSTNAME = "okdducs-blip.github.io"
+SUPABASE_URL = "https://gauuyudeklmpextbmqzz.supabase.co/"
+SUPABASE_ANON_KEY = "sb_publishable_-peyA5QXy8P9C7Q1PryODA_QPdRe5ja"
 
-# Add secrets with: npx wrangler secret put OPENAI_API_KEY
-# Add secrets with: npx wrangler secret put TURNSTILE_SECRET_KEY
-# Never put secret values in this file or in GitHub.
+# Secrets must be configured in Cloudflare, never committed here.
+# Required: OPENAI_API_KEY, TURNSTILE_SECRET_KEY, SUPABASE_SECRET_KEY.
