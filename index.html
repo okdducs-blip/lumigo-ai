@@ -89,7 +89,7 @@
  <p class="studio-lead">Từ ý tưởng đến nội dung hoàn chỉnh — trong một không gian sáng tạo.</p>
  <div class="studio-grid">
   <article class="studio-card video-card">
-   <div class="studio-card-top"><span class="studio-icon">▶</span><span class="studio-tag">VIDEO AI · ĐANG TÍCH HỢP</span></div>
+   <div class="studio-card-top"><span class="studio-icon">▶</span><span class="studio-tag">VIDEO AI · SẮP RA MẮT</span></div>
    <h3>Tạo video từ ý tưởng</h3><p>Chuẩn bị video từ mô tả văn bản hoặc hình ảnh. Chọn cách bắt đầu:</p>
    <div class="video-mode"><label><input type="radio" name="video-mode" value="text" checked> Từ văn bản</label><label><input type="radio" name="video-mode" value="image"> Từ hình ảnh</label></div>
    <label class="studio-label" for="video-prompt">Mô tả video bạn muốn tạo</label>
@@ -155,11 +155,11 @@
  <div class="account-panel"><div class="account-panel-head"><span class="account-avatar">∞</span><div><strong>Tài khoản LumiGo</strong><small>Đăng nhập an toàn</small></div></div>
  <div id="account-status" role="status" aria-live="polite">Đang tải LumiGo...</div>
  <div class="social-auth" id="social-auth">
-  <button class="social-auth-button apple-auth" id="apple-auth-button" type="button"><span class="apple-mark" aria-hidden="true">●</span><span>Apple ID · Kiểm tra cấu hình</span></button>
-  <button class="social-auth-button google-auth" id="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Google · Kiểm tra cấu hình</span></button>
+  <button class="social-auth-button apple-auth" id="apple-auth-button" type="button" disabled><span class="apple-mark" aria-hidden="true">●</span><span>Apple ID · Sắp ra mắt</span></button>
+  <button class="social-auth-button google-auth" id="google-auth-button" type="button" disabled><span class="google-mark" aria-hidden="true">G</span><span>Google · Chưa cấu hình</span></button>
   <button class="social-auth-button passkey-auth" id="passkey-auth-button" type="button" disabled><span aria-hidden="true">🔐</span><span>Passkey · iCloud Keychain · Sắp hỗ trợ</span></button>
  </div>
- <p class="provider-note">Apple ID và Google sẽ thử kết nối khi bạn chọn. Nếu nhà cung cấp chưa được bật trong Supabase, LumiGo sẽ báo rõ nguyên nhân. Passkey/iCloud Keychain vẫn chờ cấu hình WebAuthn. Email và mật khẩu hiện là phương thức đăng nhập ổn định.</p>
+ <p class="provider-note">Google chỉ mở sau khi xác minh Provider đã bật trong Supabase, Client ID/Secret và Redirect URL hợp lệ. Apple ID chờ cấu hình Apple Developer Services ID và khóa .p8. Passkey chờ tích hợp WebAuthn. Email và mật khẩu hiện là phương thức đăng nhập khả dụng.</p>
  <div class="auth-divider"><span>HOẶC</span></div>
  <label for="auth-email">Địa chỉ email</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
  <label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Ít nhất 8 ký tự">
