@@ -328,8 +328,8 @@ test("browser voice processing privacy is disclosed and translated in all locale
 test("passkey sign-in and iCloud Keychain registration are wired through Supabase Auth", () => {
   assert.match(html, /id="passkey-auth-button"/);
   assert.match(html, /id="register-passkey-button"/);
-  assert.match(html, /supabase-js@2\\.120\\.0/);
-  assert.match(app, /experimental:\{passkey:true\}/);
+  assert.match(html, /supabase-js@2\.120\.0/);
+  assert.doesNotMatch(app, /experimental:\{passkey:true\}/);
   assert.match(app, /auth\.signInWithPasskey\(\)/);
   assert.match(app, /auth\.registerPasskey\(\)/);
   assert.match(app, /window\.isSecureContext&&window\.PublicKeyCredential/);
