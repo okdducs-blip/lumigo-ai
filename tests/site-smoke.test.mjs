@@ -366,7 +366,7 @@ test("Passkey actions remain disabled until Supabase WebAuthn configuration is v
 
 test("Agent Team uses the captured account session and ignores stale results after an account switch", () => {
   assert.match(app, /const requestSession=session,requestEpoch=sessionEpoch/);
-  assert.match(app, /sendChatRequest\(\{message:instruction[\s\S]*?\},requestSession\)/);
+  assert.match(app, /sendChatRequest\(\{mode:"agent_team",message:task[\s\S]*?\},requestSession\)/);
   assert.match(app, /if\(requestEpoch!==sessionEpoch\|\|requestSession\.user\?\.id!==session\?\.user\?\.id\)return/);
   assert.match(app, /if\(!requestSession\?\.access_token\)\{agentResult\.hidden=false/);
 });
