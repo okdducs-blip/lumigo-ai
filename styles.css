@@ -653,3 +653,23 @@ body{font-family:var(--font-body);font-feature-settings:"kern" 1,"liga" 1;line-h
     line-height:1.5;
   }
 }
+
+
+/* Strong feature-card layout reset: prevent overlapping absolute-positioned content. */
+#features .feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+}
+#features .feature-card .feature-number,
+#features .feature-card h3,
+#features .feature-card p,
+#features .feature-card a {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  float: none !important;
+  margin: 0 !important;
+}
