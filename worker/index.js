@@ -54,29 +54,14 @@ export default {
    if(mode==="agent_team"&&imageData)return json({error:"Agent Team currently accepts text tasks only."},400,cors);
    const baseInstructions="You are LumiGo AI. Reply in the user's language (locale: "+locale+"). Be concise, specific, honest about uncertainty, and do not claim external actions.";
    let answer="";
-   if(mode==="agent_team"){
-    const roles=[
-     ["Research Agent","Analyze the task, goals, target users, constraints, unknowns and assumptions. Give evidence-aware findings and key questions."],
-     ["Strategy Agent","Develop a practical strategy, priorities, positioning and a realistic step-by-step plan. Avoid unsupported claims."],
-     ["Execution Agent","Turn the strategy into concrete actions, deliverables, sequence and measurable success criteria."],
-     ["Reviewer Agent","Independently critique the approach. Identify risks, legal/privacy/security concerns, costs, dependencies and missing steps; recommend corrections."]
-    ];
-    const results=await Promise.all(roles.map(async([name,brief])=>{
-     const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions+" You are the "+name+". Work independently; do not impersonate other roles. "+brief+" Never execute external actions or spend money.",input:message,max_output_tokens:350}),signal:AbortSignal.timeout(30000)});
-     const data=await response.json();
-     if(!response.ok)throw new Error("Agent provider request failed");
-     const output=typeof data.output_text==="string"?data.output_text:extractText(data.output);
-     if(!output)throw new Error("Agent returned an empty response");
-     return "## "+name+"\\n"+output;
-    }));
-    answer=results.join("\\n\\n");
-   }else{
-    const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions,input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
-    const data=await ai.json();
-    if(!ai.ok)throw new Error("AI provider request failed");
-    answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
-    if(!answer)throw new Error("AI returned an empty response");
-   }
+   const agentInstructions=mode==="agent_team"
+    ? " Handle this as a coordinated team-planning task in ONE response. Structure the answer into four clearly labeled sections: Research Agent (goals, audience, constraints, assumptions); Strategy Agent (positioning, priorities, practical strategy); Execution Agent (ordered actions, deliverables, timeline and measurable success criteria); Reviewer Agent (risks, costs, privacy/security/legal concerns and corrections). Make the roles critically review one another, resolve contradictions, and finish with a concise integrated recommendation. Do not claim that independent agents or external tools were actually run."
+    : "";
+   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions+agentInstructions,input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:mode==="agent_team"?1400:700}),signal:AbortSignal.timeout(30000)});
+   const data=await ai.json();
+   if(!ai.ok)throw new Error("AI provider request failed");
+   answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
+   if(!answer)throw new Error("AI returned an empty response");
    quotaReservation=null;
    return json({answer,remaining,mode},200,cors);
   }catch{
