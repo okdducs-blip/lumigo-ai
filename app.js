@@ -8,6 +8,8 @@ const form=$("chat-form"),input=$("chat-input"),send=$("chat-send"),messages=$("
 const accountStatus=$("account-status"),email=$("auth-email"),password=$("auth-password"),modelSelect=$("model-select"),passkeyAuthButton=$("passkey-auth-button"),registerPasskeyButton=$("register-passkey-button");
 const passkeySupported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.get==="function"&&typeof navigator.credentials.create==="function");
 const PASSKEY_ENABLED=false; // Enable only after Supabase Auth WebAuthn settings are verified.
+// Keep OAuth disabled until each provider is enabled and its credentials/callbacks are verified in Supabase.
+const OAUTH_PROVIDER_ENABLED={google:false,apple:false};
 let turnstileToken="",turnstileWidgetId=null,busy=false,session=null,activeUserId=null,sessionEpoch=0,remainingToday=null,passwordRecoveryMode=false,selectedImageFile=null;
 const MODEL_IDS=["gpt-6-luna","gpt-6.1-terra","gpt-6.2-sol","gpt-6.3-astra"];
 try{const savedModel=localStorage.getItem("lumigo-model");if(MODEL_IDS.includes(savedModel))modelSelect.value=savedModel}catch{}
@@ -23,7 +25,7 @@ function clearConversation(){conversation.length=0;lastAssistantAnswer="";if(win
 function setSession(next){const nextUserId=next?.user?.id||null;if(activeUserId!==nextUserId){sessionEpoch++;busy=false;turnstileToken="";if(activeUserId!==null)clearConversation();remainingToday=null;if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}activeUserId=nextUserId;session=next}
 async function refreshQuotaForSession(snapshot=session){const userId=snapshot?.user?.id;if(!supabaseClient||!userId)return;const epoch=sessionEpoch;try{const usageDate=new Date().toISOString().slice(0,10);const result=await supabaseClient.from("daily_usage").select("used").eq("user_id",userId).eq("usage_date",usageDate).maybeSingle();if(result.error)throw result.error;if(epoch!==sessionEpoch||session?.user?.id!==userId)return;const used=result.data?.used??0;if(Number.isInteger(used)&&used>=0)remainingToday=Math.max(0,10-used);updateUI()}catch(error){console.warn("LumiGo daily quota could not be refreshed:",error?.message||error)}}
 function addMessage(text,who){if(who!=="user")lastAssistantAnswer=text;const row=document.createElement("div");row.className=who==="user"?"message user-message":"message assistant-message";if(who!=="user"){const avatar=document.createElement("span");avatar.className="message-avatar";avatar.textContent="∞";row.appendChild(avatar)}const bubble=document.createElement("p");bubble.textContent=text;row.appendChild(bubble);messages.appendChild(row);messages.scrollTop=messages.scrollHeight}
-function updateUI(){const signedIn=!!session,recovery=passwordRecoveryMode;if(chatImageInput)chatImageInput.disabled=!signedIn||busy||recovery;$("social-auth").hidden=signedIn||recovery;input.disabled=!signedIn||busy||recovery;send.disabled=!signedIn||busy||recovery||!turnstileToken;if(!signedIn)status.textContent="Đăng nhập để trò chuyện";else if(!turnstileToken)status.textContent="Đang chờ xác minh bảo mật";else status.textContent=busy?"LumiGo đang trả lời...":typeof remainingToday==="number"?"Còn "+remainingToday+" lượt hôm nay.":"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày";$("logout-button").hidden=!signedIn;$("signup-button").hidden=signedIn||recovery;$("login-button").hidden=signedIn||recovery;$("forgot-password-button").hidden=signedIn||recovery;$("save-new-password-button").hidden=!recovery;$("auth-password").setAttribute("autocomplete",recovery?"new-password":"current-password");$("auth-password").placeholder=recovery?"Mật khẩu mới · ít nhất 8 ký tự":"Ít nhất 8 ký tự";if(voiceReadButton)voiceReadButton.disabled=!lastAssistantAnswer||busy||recovery||!(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function");if(voiceInputButton)voiceInputButton.disabled=!signedIn||busy||recovery||!voiceRecognition;const agentButton=document.getElementById("agent-run");if(agentButton)agentButton.disabled=!signedIn||busy||recovery;if(passkeyAuthButton)passkeyAuthButton.disabled=busy||!passkeySupported||!PASSKEY_ENABLED;if(registerPasskeyButton){registerPasskeyButton.hidden=!signedIn||recovery;registerPasskeyButton.disabled=busy||!passkeySupported||!PASSKEY_ENABLED}}
+function updateUI(){const signedIn=!!session,recovery=passwordRecoveryMode;if(chatImageInput)chatImageInput.disabled=!signedIn||busy||recovery;$("social-auth").hidden=signedIn||recovery;input.disabled=!signedIn||busy||recovery;send.disabled=!signedIn||busy||recovery||!turnstileToken;if(!signedIn)status.textContent="Đăng nhập để trò chuyện";else if(!turnstileToken)status.textContent="Đang chờ xác minh bảo mật";else status.textContent=busy?"LumiGo đang trả lời...":typeof remainingToday==="number"?"Còn "+remainingToday+" lượt hôm nay.":"Sẵn sàng gửi yêu cầu · tối đa 10 lượt/ngày";$("logout-button").hidden=!signedIn;$("signup-button").hidden=signedIn||recovery;$("login-button").hidden=signedIn||recovery;$("forgot-password-button").hidden=signedIn||recovery;$("save-new-password-button").hidden=!recovery;$("auth-password").setAttribute("autocomplete",recovery?"new-password":"current-password");$("auth-password").placeholder=recovery?"Mật khẩu mới · ít nhất 8 ký tự":"Ít nhất 8 ký tự";if(voiceReadButton)voiceReadButton.disabled=!lastAssistantAnswer||busy||recovery||!(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function");if(voiceInputButton)voiceInputButton.disabled=!signedIn||busy||recovery||!voiceRecognition;const agentButton=document.getElementById("agent-run");if(agentButton)agentButton.disabled=!signedIn||busy||recovery;if(passkeyAuthButton)passkeyAuthButton.disabled=busy||!passkeySupported||!PASSKEY_ENABLED;const appleOAuthButton=$("apple-auth-button"),googleOAuthButton=$("google-auth-button");if(appleOAuthButton)appleOAuthButton.disabled=busy||!OAUTH_PROVIDER_ENABLED.apple;if(googleOAuthButton)googleOAuthButton.disabled=busy||!OAUTH_PROVIDER_ENABLED.google;if(registerPasskeyButton){registerPasskeyButton.hidden=!signedIn||recovery;registerPasskeyButton.disabled=busy||!passkeySupported||!PASSKEY_ENABLED}}
 
 const voiceLocale=()=>({vi:"vi-VN",en:"en-US",zh:"zh-CN",ja:"ja-JP",ko:"ko-KR",th:"th-TH",es:"es-ES",fr:"fr-FR"}[document.documentElement.lang]||"vi-VN");
 if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){
@@ -69,25 +71,33 @@ if(SpeechRecognitionAPI){
 }
 async function refreshSession(){if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa khởi tạo được Supabase. Kiểm tra cấu hình và kết nối mạng.";updateUI();return}accountStatus.textContent="Đang kết nối Supabase...";let timeoutId;try{const result=await Promise.race([supabaseClient.auth.getSession(),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("Kết nối Supabase quá thời gian chờ.")),12000)})]);if(result.error)throw result.error;setSession(result.data.session);if(result.data.session)refreshQuotaForSession(result.data.session);accountStatus.textContent=session?"Đã đăng nhập: "+session.user.email:"Chưa đăng nhập. Tạo tài khoản hoặc đăng nhập."}catch(error){accountStatus.textContent="Không kiểm tra được tài khoản: "+(error.message||"Lỗi kết nối")+". Hãy tải lại trang và thử lại."}finally{clearTimeout(timeoutId)}updateUI()}
 async function signInWithProvider(provider){
- if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
- const appleButton=$("apple-auth-button"),googleButton=$("google-auth-button");
- appleButton.disabled=true;googleButton.disabled=true;
- accountStatus.textContent=provider==="apple"?"Đang chuyển đến Apple để xác thực...":"Đang chuyển đến Google để xác thực...";
- try{
-  const options={redirectTo:window.location.origin+window.location.pathname+"#account"};
-  if(provider==="google")options.scopes="email profile";
-  if(provider==="apple")options.scopes="name email";
-  const result=await supabaseClient.auth.signInWithOAuth({provider,options});
-  if(result.error)throw result.error;
- }catch(error){
   const providerName=provider==="apple"?"Apple":"Google";
-  const detail=String(error.message||"");
-  accountStatus.textContent=detail.includes("Unsupported provider")?"Đăng nhập bằng "+providerName+" chưa khả dụng vì nhà cung cấp chưa được bật trong Supabase. Đăng nhập bằng email vẫn dùng được.":"Không thể đăng nhập bằng "+providerName+": "+(detail||"Lỗi không xác định");
-  appleButton.disabled=false;googleButton.disabled=false;
- }
+  if(!Object.prototype.hasOwnProperty.call(OAUTH_PROVIDER_ENABLED,provider)||!OAUTH_PROVIDER_ENABLED[provider]){
+   accountStatus.textContent="Đăng nhập bằng "+providerName+" hiện đang tắt vì nhà cung cấp chưa được xác nhận đã bật và cấu hình trong Supabase. Bạn vẫn có thể đăng nhập bằng email và mật khẩu.";
+   updateUI();
+   return;
+  }
+  if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase. Bạn có thể thử lại hoặc đăng nhập sau.";return}
+  const appleButton=$("apple-auth-button"),googleButton=$("google-auth-button");
+  appleButton.disabled=true;googleButton.disabled=true;
+  accountStatus.textContent="Đang kết nối đăng nhập "+providerName+"...";
+  try{
+   const options={redirectTo:window.location.origin+window.location.pathname+"#account"};
+   if(provider==="google")options.scopes="email profile";
+   if(provider==="apple")options.scopes="name email";
+   const result=await supabaseClient.auth.signInWithOAuth({provider,options});
+   if(result.error)throw result.error;
+  }catch(error){
+   const detail=String(error?.message||"");
+   accountStatus.textContent=/Unsupported provider|provider is not enabled/i.test(detail)
+    ?"Đăng nhập bằng "+providerName+" chưa được bật trong Supabase. Hãy dùng email và mật khẩu; OAuth đã được dừng an toàn."
+    :"Không thể đăng nhập bằng "+providerName+". "+(detail||"Đã xảy ra lỗi không xác định.")+" Bạn có thể đăng nhập bằng email.";
+   updateUI();
+  }
 }
 $("apple-auth-button").addEventListener("click",()=>signInWithProvider("apple"));
 $("google-auth-button").addEventListener("click",()=>signInWithProvider("google"));
+updateUI();
 
 $("passkey-auth-button").addEventListener("click",async()=>{
  if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
