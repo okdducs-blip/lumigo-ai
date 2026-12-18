@@ -468,3 +468,109 @@ html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 @keyframes lgGroundPulse{0%,100%{opacity:.45;transform:scaleX(1)}50%{opacity:.8;transform:scaleX(.82)}}
 @media(max-width:760px){.lg-mascot-eye-blink{top:43.8%}.lg-mascot-globe-orbit{right:6%;top:39%;width:25%}.lg-mascot-hand-spark{left:25%;top:57%}}
 @media(prefers-reduced-motion:reduce){.lg-mascot-eye-blink,.lg-mascot-globe-orbit,.lg-mascot-hand-spark,.lg-mascot-ground{animation:none!important}.lg-mascot-eye-blink{opacity:0}}
+
+
+/* Production UI polish — consistent layout, resilient mobile controls and accessible states. */
+:root{
+  color-scheme:light;
+  --surface:#fff;
+  --line:#dce8f5;
+  --focus:rgba(36,119,212,.34);
+  --shadow-soft:0 14px 38px rgba(16,47,85,.08);
+}
+html{scroll-padding-top:88px;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{min-width:320px;overflow-x:clip;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,svg,video,canvas{max-width:100%;height:auto}
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+p,li{overflow-wrap:anywhere}
+section[id]{scroll-margin-top:88px}
+:where(.button,.header-cta,.account-actions button,.chat-form button,.studio-button,.quick-prompts button,.voice-controls button,.forgot-password-link,.chat-image-label,#register-passkey-button){min-height:42px}
+:where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed}
+:where(input,textarea,select){max-width:100%}
+:where(.account-panel,.chat-panel,.feature-card,.advanced-card,.advanced-tool-card,.showcase,.closing-cta){min-width:0}
+:where(.account-panel input,.chat-form textarea,.advanced-tool-card textarea,.advanced-tool-card input){min-width:0}
+.chat-messages,.advanced-output{overscroll-behavior:contain}
+.chat-messages{overflow-wrap:anywhere}
+.account-panel input::placeholder,.chat-form textarea::placeholder,.advanced-tool-card textarea::placeholder{color:#77889a;opacity:1}
+.account-panel input:focus-visible,.chat-form textarea:focus-visible,.advanced-tool-card input:focus-visible,.advanced-tool-card textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--blue)}
+.hero-robot-art{width:min(100%,560px);min-width:0}
+.hero-robot-art img{width:100%;height:auto;object-fit:contain}
+.feature-card,.advanced-card,.steps-grid>div,.account-panel,.chat-panel{overflow-wrap:anywhere}
+.site-header nav a,.feature-card a,.text-link{transition:color .18s ease}
+.site-header nav a:focus-visible,.feature-card a:focus-visible,.text-link:focus-visible{border-radius:6px}
+#account-status[role="alert"],.advanced-output[role="alert"]{border:1px solid #e8b8b8;background:#fff5f5;color:#8e2930}
+#account-status[aria-live],.chat-messages[aria-live]{overflow-wrap:anywhere}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --surface:#192638;
+  --line:#34485f;
+  --focus:rgba(112,177,240,.55);
+}
+html[data-theme="dark"] body{background:#101a28;color:#e4efff}
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .account-panel,
+html[data-theme="dark"] .chat-panel,
+html[data-theme="dark"] .steps-grid>div,
+html[data-theme="dark"] .advanced-tool-card{background:#192638;border-color:#34485f;color:#e4efff}
+html[data-theme="dark"] .feature-card h3,
+html[data-theme="dark"] .section h2,
+html[data-theme="dark"] .advanced-section h2,
+html[data-theme="dark"] .account-panel label,
+html[data-theme="dark"] .chat-top strong{color:#e4efff}
+html[data-theme="dark"] .feature-card p,
+html[data-theme="dark"] .section-lead,
+html[data-theme="dark"] .chat-intro,
+html[data-theme="dark"] .account-note{color:#b8c7d8}
+html[data-theme="dark"] .account-panel input,
+html[data-theme="dark"] .chat-form,
+html[data-theme="dark"] .chat-form textarea{background:#111c2a;color:#e4efff;border-color:#40546c}
+html[data-theme="dark"] .message p{background:#24364b;color:#e4efff}
+html[data-theme="dark"] .user-message p{background:#174a7d;color:#fff}
+html[data-theme="dark"] .chat-top{border-color:#34485f}
+html[data-theme="dark"] .chat-form button{background:#287bd1;color:#fff}
+@media(max-width:760px){
+  html{scroll-padding-top:112px}
+  section[id]{scroll-margin-top:112px}
+  .hero{width:100%;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+  .hero h1{overflow-wrap:normal;word-break:normal}
+  .hero-actions{width:100%;align-items:stretch}
+  .hero-actions .button{flex:1 1 145px;white-space:normal;text-align:center}
+  .hero-visual{width:100%;min-width:0}
+  .hero-robot-art{width:min(100%,520px)}
+  .trust-strip{grid-template-columns:1fr;gap:12px;padding:20px 18px}
+  .trust-strip div{justify-content:flex-start}
+  .feature-grid,.steps-grid{grid-template-columns:1fr}
+  .feature-card p{min-height:0}
+  .closing-cta{margin:0 16px 52px;padding:30px 22px;flex-direction:column;align-items:flex-start}
+  .closing-cta .button{width:100%;white-space:normal}
+  .account-panel{margin-left:14px;margin-right:14px;padding:22px 18px}
+  .chat-panel{border-radius:18px}
+  .chat-messages{padding:16px;max-height:52vh}
+  .chat-form{margin:0 10px 10px;gap:6px}
+  .chat-form textarea{font-size:16px;min-height:44px}
+  .chat-form button{padding:11px 13px;white-space:nowrap}
+  .chat-security{padding-left:14px;padding-right:14px}
+  .advanced-grid{grid-template-columns:1fr}
+  .advanced-tools{grid-template-columns:1fr}
+  footer{padding-left:20px;padding-right:20px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .hero h1{font-size:clamp(34px,10vw,40px);letter-spacing:-1.8px}
+  .hero-actions .button{flex-basis:100%;width:100%}
+  .site-header .header-cta{max-width:142px;white-space:normal;text-align:center}
+  .site-header nav{gap:5px}
+  .site-header nav a{font-size:9px}
+  .account-actions{flex-direction:column}
+  .account-actions button{width:100%}
+  .chat-form button{padding:10px}
+}
+@media(hover:none){
+  .feature-card:hover,.advanced-card:hover{transform:none;box-shadow:0 12px 34px rgba(22,74,125,.05)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
