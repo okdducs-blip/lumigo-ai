@@ -75,8 +75,8 @@ nav{gap:30px;font-size:13px}
 .section h2{font-size:clamp(32px,4vw,48px);line-height:1.16;letter-spacing:-1.8px;margin-bottom:16px}
 .section-lead{max-width:570px;margin:0 auto;color:#75879a;font-size:14px;line-height:1.8}
 .feature-grid{gap:18px;margin-top:48px}
-.feature-card{position:relative;padding:30px 28px 27px;border-radius:22px;border-color:#e8eff6;box-shadow:0 14px 36px #143f6a08;transition:transform .25s,box-shadow .25s}
-.feature-card:hover{transform:translateY(-6px);box-shadow:0 20px 42px #143f6a12}
+.feature-card{position:relative;padding:30px 28px 27px;border-radius:22px;border-color:#e8eff6;box-shadow:0 14px 36px #143f6a08}
+
 .feature-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:25px;margin-bottom:23px}
 .icon-blue{background:#edf6ff;color:#2a7bd1}.icon-gold{background:#fff8e8;color:#bd9134}.icon-lilac{background:#f4f0ff;color:#8270c5}
 .feature-number{font-size:9px;letter-spacing:1.5px;color:#9aabba;font-weight:800}
@@ -277,8 +277,8 @@ html[data-theme="dark"] .quick-prompts button{background:#182333;color:#dceaff;b
 @keyframes lumigo-chip{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .hero-actions .primary{box-shadow:0 12px 28px rgba(31,105,180,.22)}
 .hero-actions .primary:hover,.header-cta:hover{transform:translateY(-2px);box-shadow:0 15px 32px rgba(31,105,180,.26)}
-.feature-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.feature-card:hover{transform:translateY(-5px);border-color:#d2e5f8;box-shadow:0 22px 48px rgba(22,74,125,.10)}
+.feature-card{}
+
 .feature-card a{font-weight:800}
 .account-panel{border:1px solid #dce9f6;box-shadow:0 20px 55px rgba(22,74,125,.08)}
 .account-panel-head{margin-bottom:18px}
@@ -293,7 +293,7 @@ html[data-theme="dark"] .hero-beta-note{background:#302b20;border-color:#64532f;
 @media(prefers-reduced-motion:reduce){
  .hero-visual .mascot,.hero-visual .floating-chip{animation:none}
  .feature-card{transition:none}
- .feature-card:hover{transform:none}
+ 
 }
 
 /* Safety note used by the Agent Team card */
@@ -568,7 +568,7 @@ html[data-theme="dark"] .chat-form button{background:#287bd1;color:#fff}
   .chat-form button{padding:10px}
 }
 @media(hover:none){
-  .feature-card:hover,.advanced-card:hover{transform:none;box-shadow:0 12px 34px rgba(22,74,125,.05)}
+  .advanced-card:hover{transform:none;box-shadow:0 12px 34px rgba(22,74,125,.05)}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -601,61 +601,7 @@ body{font-family:var(--font-body);font-feature-settings:"kern" 1,"liga" 1;line-h
   .hero h1{letter-spacing:-.035em}
 }
 
-
-/* Mobile feature cards: keep all content in normal document flow. */
-@media(max-width:760px){
-  .feature-card{
-    position:static;
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
-    gap:12px;
-    min-width:0;
-  }
-  .feature-card .feature-icon,
-  .feature-card .feature-number,
-  .feature-card h3,
-  .feature-card p,
-  .feature-card a{
-    position:static;
-    inset:auto;
-    transform:none;
-    min-height:0;
-    width:auto;
-    margin:0;
-    line-height:1.65;
-  }
-  .feature-card .feature-icon{
-    width:48px;
-    height:48px;
-    flex:0 0 48px;
-    margin-bottom:4px;
-  }
-  .feature-card .feature-number{
-    display:block;
-    line-height:1.5;
-    overflow-wrap:anywhere;
-  }
-  .feature-card h3{
-    line-height:1.35;
-    overflow-wrap:anywhere;
-  }
-  .feature-card p{
-    line-height:1.75;
-    overflow-wrap:anywhere;
-  }
-  .feature-card a{
-    display:inline-flex;
-    align-self:flex-start;
-    align-items:center;
-    gap:10px;
-    margin-top:4px;
-    line-height:1.5;
-  }
-}
-
-
-/* Strong feature-card layout reset: prevent overlapping absolute-positioned content. */
+/* Feature cards: stable vertical flow; no overlapping positioned content. */
 #features .feature-card {
   position: relative;
   display: flex;
