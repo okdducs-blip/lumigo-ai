@@ -447,3 +447,6 @@ html[data-theme="dark"] .advanced-output{background:#111c2a;color:#e4efff}
 @keyframes lgArtworkFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.012)}}
 @media(max-width:760px){.hero-visual:has(.hero-robot-art){min-height:0;height:auto;margin-top:18px}.hero-robot-art{width:min(100%,520px);margin:0 auto}.hero-robot-art img{max-height:none;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.hero-robot-art{animation:none}}
+
+/* The supplied robot artwork already contains its two speech bubbles. */
+.hero-visual:has(.hero-robot-art)>.floating-chip{display:none!important}
