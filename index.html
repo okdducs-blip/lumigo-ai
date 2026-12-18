@@ -153,7 +153,7 @@
 <section class="account-section section" id="account">
  <p class="eyebrow">KHÔNG GIAN CỦA BẠN</p><h2>Bắt đầu hành trình cùng LumiGo.</h2><p class="chat-intro">Tạo tài khoản miễn phí để dùng thử LumiGo. Không cần thẻ thanh toán trong giai đoạn beta.</p>
  <div class="account-panel"><div class="account-panel-head"><span class="account-avatar">∞</span><div><strong>Tài khoản LumiGo</strong><small>Đăng nhập an toàn</small></div></div>
- <div id="account-status" role="status">Đang tải LumiGo...</div><script>document.getElementById("account-status").textContent="Đã tải HTML mới; đang khởi chạy ứng dụng...";window.addEventListener("error",function(e){var s=document.getElementById("account-status");if(s)s.textContent="Lỗi tải ứng dụng: "+(e.message||"Không xác định")});</script>
+ <div id="account-status" role="status" aria-live="polite">Đang tải LumiGo...</div>
  <div class="social-auth" id="social-auth">
   <button class="social-auth-button apple-auth" id="apple-auth-button" type="button"><span class="apple-mark" aria-hidden="true">●</span><span>Apple ID · Kiểm tra cấu hình</span></button>
   <button class="social-auth-button google-auth" id="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Google · Kiểm tra cấu hình</span></button>
