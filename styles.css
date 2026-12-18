@@ -600,3 +600,56 @@ body{font-family:var(--font-body);font-feature-settings:"kern" 1,"liga" 1;line-h
   body{line-height:1.7}
   .hero h1{letter-spacing:-.035em}
 }
+
+
+/* Mobile feature cards: keep all content in normal document flow. */
+@media(max-width:760px){
+  .feature-card{
+    position:static;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:12px;
+    min-width:0;
+  }
+  .feature-card .feature-icon,
+  .feature-card .feature-number,
+  .feature-card h3,
+  .feature-card p,
+  .feature-card a{
+    position:static;
+    inset:auto;
+    transform:none;
+    min-height:0;
+    width:auto;
+    margin:0;
+    line-height:1.65;
+  }
+  .feature-card .feature-icon{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    margin-bottom:4px;
+  }
+  .feature-card .feature-number{
+    display:block;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+  }
+  .feature-card h3{
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .feature-card p{
+    line-height:1.75;
+    overflow-wrap:anywhere;
+  }
+  .feature-card a{
+    display:inline-flex;
+    align-self:flex-start;
+    align-items:center;
+    gap:10px;
+    margin-top:4px;
+    line-height:1.5;
+  }
+}
