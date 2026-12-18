@@ -463,3 +463,11 @@ test("mobile header has a compact grid and respects reduced-motion settings", as
   assert.match(css, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.site-header\s*\{[^}]*display:grid/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test("hero robot artwork and motion overlays are cached and respect reduced-motion", () => {
+  assert.match(html, /assets\/lumigo-robot-hero\.webp/);
+  assert.match(html, /lg-mascot-eye-blink/);
+  assert.match(html, /lg-mascot-globe-orbit/);
+  assert.match(sw, /assets\/lumigo-robot-hero\.webp/);
+  assert.match((await readFile(new URL("../styles.css", import.meta.url), "utf8")), /prefers-reduced-motion:reduce\)\{\.lg-mascot-eye-blink/);
+});
