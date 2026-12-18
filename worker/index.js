@@ -20,6 +20,8 @@ export default {
   const requestedModel=typeof body.model==="string"&&body.model.trim()?body.model.trim():(env.OPENAI_MODEL||"gpt-6-luna");
   const model=allowedModel(requestedModel);
   if(!model)return json({error:"Unsupported AI model."},400,cors);
+  const mode=body.mode===undefined?"chat":body.mode;
+  if(!["chat","agent_team"].includes(mode))return json({error:"Unsupported request mode."},400,cors);
   const locale=normalizeLocale(body.locale);
   const imageData=body.image===undefined?null:validateImage(body.image);
   if(body.image!==undefined&&!imageData)return json({error:"Invalid image. Use a PNG, JPEG or WebP image no larger than 4 MB."},400,cors);
@@ -49,8 +51,6 @@ export default {
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   const mode=body.mode===undefined?"chat":body.mode;
-   if(!["chat","agent_team"].includes(mode))return json({error:"Unsupported request mode."},400,cors);
    if(mode==="agent_team"&&imageData)return json({error:"Agent Team currently accepts text tasks only."},400,cors);
    const baseInstructions="You are LumiGo AI. Reply in the user's language (locale: "+locale+"). Be concise, specific, honest about uncertainty, and do not claim external actions.";
    let answer="";
