@@ -26,6 +26,7 @@ export default {
   const imageData=body.image===undefined?null:validateImage(body.image);
   if(body.image!==undefined&&!imageData)return json({error:"Invalid image. Use a PNG, JPEG or WebP image no larger than 4 MB."},400,cors);
   if(imageData&&!["gpt-6.1-terra","gpt-6.3-astra"].includes(model))return json({error:"Image analysis requires GPT-6.1 Terra or GPT-6.3 Astra. Select one of these models and try again."},400,cors);
+  if(mode==="agent_team"&&imageData)return json({error:"Agent Team currently accepts text tasks only."},400,cors);
   if((!message&&!imageData)||message.length>4000)return json({error:"Message must contain 1–4000 characters."},400,cors);
   if(!token)return json({error:"Please complete the security check."},400,cors);
   if(body.history!==undefined&&!Array.isArray(body.history))return json({error:"Conversation history must be an array."},400,cors);
@@ -51,7 +52,6 @@ export default {
    const q=await qr.json(),remaining=Number(q&&q.remaining);
    if(!q||q.allowed!==true)return json({error:"Bạn đã dùng hết 10 lượt miễn phí hôm nay. Hãy quay lại vào ngày mai.",remaining:0},429,cors);
    quotaReservation={userId,usageDate:q.usage_date};
-   if(mode==="agent_team"&&imageData)return json({error:"Agent Team currently accepts text tasks only."},400,cors);
    const baseInstructions="You are LumiGo AI. Reply in the user's language (locale: "+locale+"). Be concise, specific, honest about uncertainty, and do not claim external actions.";
    let answer="";
    const agentInstructions=mode==="agent_team"
