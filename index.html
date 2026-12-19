@@ -96,19 +96,19 @@
    <textarea id="video-prompt" rows="3" maxlength="1200" placeholder="Ví dụ: Video quảng cáo 15 giây cho sản phẩm mới, phong cách hiện đại..."></textarea>
    <label class="studio-label" for="video-image">Ảnh tham chiếu (tùy chọn)</label>
    <input id="video-image" class="studio-file" type="file" accept="image/png,image/jpeg,image/webp" disabled>
-   <p class="studio-note" id="video-status">Bản xem trước giao diện. Chưa kết nối nhà cung cấp tạo video nên chưa phát sinh phí hoặc tạo video thật.</p>
+   <p class="studio-note" id="video-status">Chưa kết nối dịch vụ tạo video.</p>
    <button class="studio-button" type="button" disabled>Video AI sắp ra mắt</button>
   </article>
   <article class="studio-card agent-card">
-   <div class="studio-card-top"><span class="studio-icon">✧</span><span class="studio-tag">AI AGENT TEAM · BẢN THỬ NGHIỆM</span></div>
+   <div class="studio-card-top"><span class="studio-icon">✧</span><span class="studio-tag">BETA</span></div>
    <h3>Giao việc cho một đội AI</h3><p>Các vai trò phối hợp lập kế hoạch: nghiên cứu, marketing, kinh doanh và kiểm tra kết quả.</p>
    <div class="agent-roster"><span>◈ Research</span><span>✦ Marketing</span><span>↗ Sales</span><span>✓ Reviewer</span></div>
    <label class="studio-label" for="agent-task">Bạn muốn đội AI làm việc gì?</label>
    <textarea id="agent-task" rows="4" maxlength="3000" placeholder="Ví dụ: Lập kế hoạch quảng bá sản phẩm chăm sóc da tại Việt Nam..."></textarea>
-   <p class="studio-note">Bản thử nghiệm tạo kế hoạch bằng một lượt AI có hướng dẫn các vai trò phối hợp; chưa phải hệ thống nhiều Agent độc lập.</p>
+   <p class="studio-note">Bản beta: các vai trò AI phối hợp trong một lượt.</p>
    <button class="studio-button" id="agent-run" type="button">Lập kế hoạch cùng Agent</button>
    <div class="agent-result" id="agent-result" role="status" aria-live="polite" hidden></div>
-   <p class="studio-safety">Không tự đăng bài, gửi tin nhắn, gửi email hoặc chi tiền. Mọi hành động bên ngoài phải được bạn duyệt.</p>
+   <p class="studio-safety">Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.</p>
   </article>
  </div>
 </section>
@@ -121,7 +121,7 @@
   <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">⛨</span><span class="advanced-status beta">BẢN THỬ NGHIỆM</span></div><h3>Safe AI & Security Scanner</h3><p>Bản quét tĩnh cục bộ phát hiện một số mẫu rủi ro thường gặp trong mã nguồn và cấu hình; nội dung không rời khỏi trình duyệt.</p></article>
   <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">◉</span><span class="advanced-status beta">BẢN THỬ NGHIỆM</span></div><h3>Non-Textual AI · Giọng nói & Thị giác</h3><p>Đã hỗ trợ nhập giọng nói và đọc câu trả lời bằng trình duyệt; có thể gửi ảnh để phân tích với GPT-6.1 Terra hoặc GPT-6.3 Astra. Tạo video và xử lý âm thanh nâng cao vẫn đang phát triển.</p></article>
   <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">⬡</span><span class="advanced-status roadmap">LỘ TRÌNH PHÁT TRIỂN</span></div><h3>Sovereign Cloud / Local AI</h3><p>Hướng tới triển khai AI riêng tư trên hạ tầng doanh nghiệp hoặc thiết bị cục bộ, tăng quyền kiểm soát dữ liệu, truy cập và lưu trữ.</p></article>
-  <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">⟡</span><span class="advanced-status beta">BẢN THỬ NGHIỆM</span></div><h3>Quantum Optimizer</h3><p>Bản beta tối ưu lịch công việc theo mức ưu tiên và thời lượng bằng heuristic chạy cục bộ; chưa sử dụng phần cứng lượng tử.</p></article>
+  <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">⟡</span><span class="advanced-status beta">BẢN THỬ NGHIỆM</span></div><h3>Quantum Optimizer</h3><p>Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.</p></article>
   <article class="advanced-card"><div class="advanced-card-head"><span class="advanced-icon">⌁</span><span class="advanced-status research">NGHIÊN CỨU & ĐỊNH HƯỚNG</span></div><h3>Bio-Tech & Neural API</h3><p>Định hướng kết nối dữ liệu sinh học, tín hiệu thần kinh và thiết bị cảm biến cho nghiên cứu. Cần cơ chế đồng ý, bảo mật và kiểm soát dữ liệu nghiêm ngặt.</p></article>
  </div>
 
@@ -142,10 +142,10 @@
    <input id="optimizer-capacity" type="number" min="1" max="24" step="0.01" value="6">
    <button class="studio-button" id="optimizer-run" type="button">Tối ưu lịch công việc</button>
    <div class="advanced-output" id="optimizer-results" role="status" aria-live="polite" hidden></div>
-   <p class="studio-note">Đang dùng thuật toán heuristic chạy cục bộ, chưa kết nối phần cứng máy tính lượng tử.</p>
+   <p class="studio-note">Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.</p>
   </article>
  </div>
- <p class="advanced-disclaimer">Minh bạch sản phẩm: Safe AI Scanner và Quantum-inspired Optimizer hiện có bản beta chạy cục bộ; Multi-Agent là bản thử nghiệm trong một lượt AI. Giọng nói/thị giác nâng cao, Sovereign Cloud và Bio-Tech/Neural API vẫn là lộ trình, chưa phải dịch vụ đã triển khai. Quantum Optimizer chưa dùng phần cứng lượng tử. LumiGo không đưa ra chẩn đoán y khoa.</p>
+ <p class="advanced-disclaimer">Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không cung cấp chẩn đoán y khoa.</p>
 </section>
 <section class="showcase">
  <div class="showcase-orb">∞</div><div class="showcase-copy"><p class="eyebrow">KHÔNG CẦN BIẾT BẮT ĐẦU TỪ ĐÂU</p><h2>Cứ hỏi điều bạn đang nghĩ.</h2><p>LumiGo được thiết kế để cuộc trò chuyện trở nên tự nhiên. Bạn có thể bắt đầu bằng một câu hỏi đơn giản, rồi cùng AI phát triển ý tưởng từng bước.</p><a class="text-link" href="#chat">Trò chuyện ngay <span>→</span></a></div>
