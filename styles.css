@@ -640,3 +640,24 @@ body{font-family:var(--font-body);font-feature-settings:"kern" 1,"liga" 1;line-h
 .studio-tag{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
 .studio-note,.studio-safety{overflow-wrap:anywhere}
 .advanced-disclaimer{font-size:11px;line-height:1.6}
+
+
+/* Compact email-first authentication panel */
+.account-panel{max-width:480px}
+.account-panel-head{margin-bottom:15px}
+.provider-note{margin:10px 0 13px;color:#71849a;font-size:11px;line-height:1.45;text-align:center}
+.social-auth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.social-auth-button{min-width:0;min-height:38px;padding:8px 6px;gap:5px;border-radius:10px;font-size:10px;line-height:1.3;white-space:normal}
+.social-auth-button:disabled{opacity:.58;background:#f5f8fb;color:#718096;border-color:#e5ebf2;cursor:not-allowed;box-shadow:none;transform:none}
+.social-auth-button .apple-mark,.social-auth-button .google-mark{flex:0 0 auto}
+.auth-divider{margin:13px 0 10px;font-size:9px}
+.account-panel>label{margin:12px 0 6px}
+.account-panel>input{width:100%;min-height:47px;padding:13px 14px;border:1px solid #d7e4f1;border-radius:12px;font-size:14px}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.account-actions button{min-width:0}
+@media(max-width:420px){
+ .social-auth{gap:5px}
+ .social-auth-button{padding:7px 3px;font-size:9px}
+ .account-panel{padding:20px 16px}
+}
+html[data-theme="dark"] .social-auth-button:disabled{background:#202d3d;color:#9aabc0;border-color:#34465c}
