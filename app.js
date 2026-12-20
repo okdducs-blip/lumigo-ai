@@ -6,6 +6,28 @@ const SUPABASE_ANON_KEY="sb_publishable_-peyA5QXy8P9C7Q1PryODA_QPdRe5ja";
 const $=id=>document.getElementById(id);
 const form=$("chat-form"),input=$("chat-input"),send=$("chat-send"),messages=$("chat-messages"),status=$("chat-status"),turnstileContainer=$("turnstile-container"),chatImageInput=$("chat-image"),chatImageStatus=$("chat-image-status");
 const accountStatus=$("account-status"),email=$("auth-email"),password=$("auth-password"),modelSelect=$("model-select"),passkeyAuthButton=$("passkey-auth-button"),registerPasskeyButton=$("register-passkey-button");
+
+/* Bind email auth controls immediately so later optional UI initialization cannot leave them inert. */
+$("signup-button").addEventListener("click",async()=>{
+ $("auth-password").setAttribute("autocomplete","new-password");
+ if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
+ const e=email.value.trim(),p=password.value;
+ if(!e||!email.checkValidity()||p.length<8){accountStatus.textContent="Để tạo tài khoản: nhập email hợp lệ và mật khẩu ít nhất 8 ký tự.";return}
+ const b=$("signup-button"),l=$("login-button");b.disabled=true;l.disabled=true;accountStatus.textContent="Đang tạo tài khoản...";
+ try{const r=await supabaseClient.auth.signUp({email:e,password:p});if(r.error)throw r.error;setSession(r.data.session||null);remainingToday=null;accountStatus.textContent=session?"Tạo tài khoản thành công. Bạn đã đăng nhập.":"Đã gửi yêu cầu đăng ký. Hãy mở email để xác nhận, rồi quay lại đăng nhập.";updateUI()}
+ catch(error){accountStatus.textContent="Không tạo được tài khoản: "+(error.message||"Lỗi không xác định")}
+ finally{b.disabled=false;l.disabled=false}
+});
+$("login-button").addEventListener("click",async()=>{
+ $("auth-password").setAttribute("autocomplete","current-password");
+ if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
+ const e=email.value.trim(),p=password.value;
+ if(!e||!email.checkValidity()||!p){accountStatus.textContent="Để đăng nhập: nhập email hợp lệ và mật khẩu.";return}
+ const b=$("signup-button"),l=$("login-button");b.disabled=true;l.disabled=true;accountStatus.textContent="Đang đăng nhập...";
+ try{const r=await supabaseClient.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;setSession(r.data.session);remainingToday=null;accountStatus.textContent="Đăng nhập thành công.";updateUI()}
+ catch(error){accountStatus.textContent="Không đăng nhập được: "+(error.message||"Lỗi không xác định")}
+ finally{b.disabled=false;l.disabled=false}
+});
 const passkeySupported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.get==="function"&&typeof navigator.credentials.create==="function");
 const PASSKEY_ENABLED=false; // Enable only after Supabase Auth WebAuthn settings are verified.
 // Keep OAuth disabled until each provider is enabled and its credentials/callbacks are verified in Supabase.
@@ -126,8 +148,8 @@ $("register-passkey-button").addEventListener("click",async()=>{
  }finally{updateUI()}
 });
 
-$("signup-button").addEventListener("click",async()=>{$("auth-password").setAttribute("autocomplete","new-password");if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||p.length<8){accountStatus.textContent="Để tạo tài khoản: nhập email hợp lệ và mật khẩu ít nhất 8 ký tự.";return}const b=$("signup-button"),l=$("login-button");b.disabled=true;l.disabled=true;accountStatus.textContent="Đang tạo tài khoản...";try{const r=await supabaseClient.auth.signUp({email:e,password:p});if(r.error)throw r.error;setSession(r.data.session||null);remainingToday=null;accountStatus.textContent=session?"Tạo tài khoản thành công. Bạn đã đăng nhập.":"Đã gửi yêu cầu đăng ký. Hãy mở email để xác nhận, rồi quay lại đăng nhập.";updateUI()}catch(error){accountStatus.textContent="Không tạo được tài khoản: "+(error.message||"Lỗi không xác định")}finally{b.disabled=false;l.disabled=false}});
-$("login-button").addEventListener("click",async()=>{$("auth-password").setAttribute("autocomplete","current-password");if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}const e=email.value.trim(),p=password.value;if(!e||!email.checkValidity()||!p){accountStatus.textContent="Để đăng nhập: nhập email hợp lệ và mật khẩu.";return}const b=$("signup-button"),l=$("login-button");b.disabled=true;l.disabled=true;accountStatus.textContent="Đang đăng nhập...";try{const r=await supabaseClient.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;setSession(r.data.session);remainingToday=null;accountStatus.textContent="Đăng nhập thành công.";updateUI()}catch(error){accountStatus.textContent="Không đăng nhập được: "+(error.message||"Lỗi không xác định")}finally{b.disabled=false;l.disabled=false}});
+
+
 $("logout-button").addEventListener("click",async()=>{if(!supabaseClient)return;const button=$("logout-button");button.disabled=true;accountStatus.textContent="Đang đăng xuất...";try{const result=await supabaseClient.auth.signOut();if(result.error)throw result.error;setSession(null);remainingToday=null;passwordRecoveryMode=false;clearConversation();accountStatus.textContent="Đã đăng xuất."}catch(error){accountStatus.textContent="Không đăng xuất được: "+(error.message||"Lỗi kết nối")+". Hãy thử lại."}finally{button.disabled=false;updateUI()}});
 $("forgot-password-button").addEventListener("click",async()=>{if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}const e=email.value.trim();if(!e||!email.checkValidity()){accountStatus.textContent="Nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.";email.focus();return}const button=$("forgot-password-button");button.disabled=true;accountStatus.textContent="Đang gửi email đặt lại mật khẩu...";try{const result=await supabaseClient.auth.resetPasswordForEmail(e,{redirectTo:window.location.origin+window.location.pathname+"#account"});if(result.error)throw result.error;accountStatus.textContent="Nếu email tồn tại, liên kết khôi phục đã được gửi. Hãy kiểm tra hộp thư và thư rác."}catch(error){accountStatus.textContent="Không gửi được email khôi phục: "+(error.message||"Lỗi không xác định")}finally{button.disabled=false}});
 $("save-new-password-button").addEventListener("click",async()=>{if(!supabaseClient||!passwordRecoveryMode)return;const p=password.value;if(p.length<8){accountStatus.textContent="Mật khẩu mới cần ít nhất 8 ký tự.";password.focus();return}const button=$("save-new-password-button");button.disabled=true;accountStatus.textContent="Đang cập nhật mật khẩu...";try{const result=await supabaseClient.auth.updateUser({password:p});if(result.error)throw result.error;passwordRecoveryMode=false;password.value="";accountStatus.textContent="Mật khẩu đã được cập nhật thành công.";updateUI()}catch(error){accountStatus.textContent="Không cập nhật được mật khẩu: "+(error.message||"Lỗi không xác định")}finally{button.disabled=false}});
