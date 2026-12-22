@@ -752,8 +752,8 @@ html[data-theme="dark"] .studio-card textarea,html[data-theme="dark"] .advanced-
 .hero-visual>.spark{display:none!important}
 .trust-strip{
   display:grid;
-  grid-template-columns:1fr;
-  gap:8px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
   padding:22px 20px;
 }
 .trust-strip div{
@@ -812,3 +812,11 @@ html[data-theme="dark"] .trust-strip div{
 html[data-theme="dark"] .trust-strip div span,
 html[data-theme="dark"] .hero-proof{color:#c5d4e5}
 html[data-theme="dark"] .hero-beta-note{background:#2b2a22;border-color:#66552d;color:#f0d995}
+
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .section h2{color:#edf5ff}
+html[data-theme="dark"] .hero h1 span,
+html[data-theme="dark"] .section h2 span{color:#79bcff}
+@media(max-width:760px){
+  .trust-strip{grid-template-columns:1fr}
+}
