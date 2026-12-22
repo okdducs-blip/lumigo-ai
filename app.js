@@ -10,7 +10,7 @@ let authMode="login";
 
 /* Bind email auth controls immediately so later optional UI initialization cannot leave them inert. */
 $("signup-button").addEventListener("click",async()=>{
- if(authMode!=="signup"){authMode="signup";passwordConfirm.hidden=false;passwordConfirm.required=true;password.setAttribute("autocomplete","new-password");passwordConfirm.focus();accountStatus.textContent="Tạo tài khoản: nhập lại mật khẩu ở ô xác nhận rồi bấm Tạo tài khoản lần nữa.";return}
+ if(authMode!=="signup"){authMode="signup";passwordConfirm.hidden=false;passwordConfirm.required=true;$("auth-password").setAttribute("autocomplete","new-password");passwordConfirm.focus();accountStatus.textContent="Tạo tài khoản: nhập lại mật khẩu ở ô xác nhận rồi bấm Tạo tài khoản lần nữa.";return}
  if(!supabaseClient){accountStatus.textContent=supabaseInitError||"Chưa kết nối được Supabase.";return}
  const e=email.value.trim(),p=password.value,pc=passwordConfirm.value;
  if(!e||!email.checkValidity()||p.length<8){accountStatus.textContent="Nhập email hợp lệ và mật khẩu ít nhất 8 ký tự.";return}
