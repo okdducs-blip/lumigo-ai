@@ -303,18 +303,90 @@ function apply(lang){
 let initial="vi";try{initial=localStorage.getItem("lumigo-language")||"vi"}catch{}if(!select.querySelector('option[value="'+initial+'"]'))initial="vi";select.addEventListener("change",()=>apply(select.value));apply(initial);
 const observer=new MutationObserver(records=>{const lang=select.value;for(const rec of records){if(rec.type==="characterData")translateNode(rec.target,lang);for(const n of rec.addedNodes){if(n.nodeType===Node.TEXT_NODE)translateNode(n,lang);else if(n.nodeType===Node.ELEMENT_NODE)scan(n,lang)}}});observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 
-// Complete translations for advanced tools and account status labels.
-const HOTFIX_TRANSLATIONS={
-"Chưa kết nối dịch vụ tạo video.":{"en":"Video generation service is not connected yet.","zh":"视频生成服务尚未连接。","ja":"動画生成サービスはまだ接続されていません。","ko":"비디오 생성 서비스가 아직 연결되지 않았습니다.","th":"ยังไม่ได้เชื่อมต่อบริการสร้างวิดีโอ","es":"El servicio de generación de vídeo aún no está conectado.","fr":"Le service de génération vidéo n’est pas encore connecté."},
-"Bản beta: các vai trò AI phối hợp trong một lượt.":{"en":"Beta: AI roles collaborate in a single turn.","zh":"测试版：多个 AI 角色在一次请求中协作。","ja":"ベータ版：複数のAI役割が1回の応答で連携します。","ko":"베타: 여러 AI 역할이 한 번의 응답에서 협업합니다.","th":"เบต้า: บทบาท AI ทำงานร่วมกันภายในหนึ่งรอบ","es":"Beta: los roles de IA colaboran en una sola interacción.","fr":"Bêta : les rôles IA collaborent en une seule interaction."},
-"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":{"en":"No external action is taken without your approval.","zh":"未经你批准，不会执行外部操作。","ja":"あなたの承認なしに外部操作は実行されません。","ko":"승인 없이는 외부 작업을 수행하지 않습니다.","th":"จะไม่ดำเนินการภายนอกหากคุณยังไม่อนุมัติ","es":"No se realizan acciones externas sin tu aprobación.","fr":"Aucune action externe n’est effectuée sans votre approbation."},
-"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":{"en":"Schedule optimization uses a local algorithm, not quantum hardware.","zh":"使用本地算法优化日程，不使用量子硬件。","ja":"ローカルアルゴリズムで予定を最適化し、量子ハードウェアは使用しません。","ko":"로컬 알고리즘으로 일정을 최적화하며 양자 하드웨어는 사용하지 않습니다.","th":"เพิ่มประสิทธิภาพตารางด้วยอัลกอริทึมในเครื่อง ไม่ใช้ฮาร์ดแวร์ควอนตัม","es":"Optimización de horarios con un algoritmo local; no se usa hardware cuántico.","fr":"Optimisation du planning par algorithme local ; aucun matériel quantique n’est utilisé."},
-"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":{"en":"Optimized with a local algorithm; no quantum hardware is used.","zh":"通过本地算法优化；尚未使用量子硬件。","ja":"ローカルアルゴリズムで最適化し、量子ハードウェアは使用していません。","ko":"로컬 알고리즘으로 최적화하며 양자 하드웨어는 사용하지 않습니다.","th":"เพิ่มประสิทธิภาพด้วยอัลกอริทึมในเครื่อง ยังไม่ใช้ฮาร์ดแวร์ควอนตัม","es":"Optimizado con un algoritmo local; no se utiliza hardware cuántico.","fr":"Optimisé par un algorithme local ; aucun matériel quantique n’est utilisé."},
-"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":{"en":"Note: Some features are in beta or on the roadmap. LumiGo does not provide medical diagnoses or replace professional advice.","zh":"说明：部分功能仍处于测试或规划阶段；LumiGo 不提供医学诊断，也不能替代专业建议。","ja":"注：一部の機能はベータ版または開発予定です。LumiGoは医学的診断を行わず、専門家の助言に代わるものではありません。","ko":"참고: 일부 기능은 베타 또는 로드맵 단계입니다. LumiGo는 의학적 진단을 제공하거나 전문가의 조언을 대체하지 않습니다.","th":"หมายเหตุ: บางฟีเจอร์อยู่ในช่วงเบต้าหรือแผนพัฒนา LumiGo ไม่ให้การวินิจฉัยทางการแพทย์และไม่แทนคำแนะนำจากผู้เชี่ยวชาญ","es":"Nota: Algunas funciones están en beta o en la hoja de ruta. LumiGo no ofrece diagnósticos médicos ni sustituye el asesoramiento profesional.","fr":"Remarque : certaines fonctions sont en bêta ou prévues. LumiGo ne fournit pas de diagnostic médical et ne remplace pas un avis professionnel."},
-"Apple · Chưa hỗ trợ":{"en":"Apple · Not supported yet","zh":"Apple · 暂不支持","ja":"Apple · 未対応","ko":"Apple · 아직 지원되지 않음","th":"Apple · ยังไม่รองรับ","es":"Apple · Aún no disponible","fr":"Apple · Pas encore disponible"},
-"Google · Chưa hỗ trợ":{"en":"Google · Not supported yet","zh":"Google · 暂不支持","ja":"Google · 未対応","ko":"Google · 아직 지원되지 않음","th":"Google · ยังไม่รองรับ","es":"Google · Aún no disponible","fr":"Google · Pas encore disponible"},
-"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":{"en":"Email and password sign-in are currently supported.","zh":"目前支持使用电子邮件和密码登录。","ja":"現在、メールアドレスとパスワードでのログインに対応しています。","ko":"현재 이메일과 비밀번호 로그인을 지원합니다.","th":"ขณะนี้รองรับการเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน","es":"Actualmente se admite el inicio de sesión con correo electrónico y contraseña.","fr":"La connexion par e-mail et mot de passe est actuellement prise en charge."},
-"Nhập lại mật khẩu":{"en":"Re-enter password","zh":"再次输入密码","ja":"パスワードを再入力","ko":"비밀번호 다시 입력","th":"ป้อนรหัสผ่านอีกครั้ง","es":"Vuelve a introducir la contraseña","fr":"Saisissez à nouveau le mot de passe"},
-};
-for(const [key,translations] of Object.entries(HOTFIX_TRANSLATIONS)) for(const [lang,value] of Object.entries(translations)) { if(T[lang]) T[lang][key]=value; }
+
+// Localized copy for advanced tools and account controls.
+Object.assign(T.en, {
+"Chưa kết nối dịch vụ tạo video.":"Video generation service is not connected yet.",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"Beta: AI roles collaborate in a single turn.",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"No external action is taken without your approval.",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"Schedule optimization uses a local algorithm, not quantum hardware.",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"Optimized with a local algorithm; no quantum hardware is used.",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"Note: Some features are in beta or on the roadmap. LumiGo does not provide medical diagnoses or replace professional advice.",
+"Apple · Chưa hỗ trợ":"Apple · Not supported yet",
+"Google · Chưa hỗ trợ":"Google · Not supported yet",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"Email and password sign-in are currently supported.",
+"Nhập lại mật khẩu":"Re-enter password",
+});
+Object.assign(T.zh, {
+"Chưa kết nối dịch vụ tạo video.":"视频生成服务尚未连接。",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"测试版：多个 AI 角色在一次请求中协作。",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"未经你批准，不会执行外部操作。",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"使用本地算法优化日程，不使用量子硬件。",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"通过本地算法优化；尚未使用量子硬件。",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"说明：部分功能仍处于测试或规划阶段；LumiGo 不提供医学诊断，也不能替代专业建议。",
+"Apple · Chưa hỗ trợ":"Apple · 暂不支持",
+"Google · Chưa hỗ trợ":"Google · 暂不支持",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"目前支持使用电子邮件和密码登录。",
+"Nhập lại mật khẩu":"再次输入密码",
+});
+Object.assign(T.ja, {
+"Chưa kết nối dịch vụ tạo video.":"動画生成サービスはまだ接続されていません。",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"ベータ版：複数のAI役割が1回の応答で連携します。",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"あなたの承認なしに外部操作は実行されません。",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"ローカルアルゴリズムで予定を最適化し、量子ハードウェアは使用しません。",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"ローカルアルゴリズムで最適化し、量子ハードウェアは使用していません。",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"注：一部の機能はベータ版または開発予定です。LumiGoは医学的診断を行わず、専門家の助言に代わるものではありません。",
+"Apple · Chưa hỗ trợ":"Apple · 未対応",
+"Google · Chưa hỗ trợ":"Google · 未対応",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"現在、メールアドレスとパスワードでのログインに対応しています。",
+"Nhập lại mật khẩu":"パスワードを再入力",
+});
+Object.assign(T.ko, {
+"Chưa kết nối dịch vụ tạo video.":"비디오 생성 서비스가 아직 연결되지 않았습니다.",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"베타: 여러 AI 역할이 한 번의 응답에서 협업합니다.",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"승인 없이는 외부 작업을 수행하지 않습니다.",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"로컬 알고리즘으로 일정을 최적화하며 양자 하드웨어는 사용하지 않습니다.",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"로컬 알고리즘으로 최적화하며 양자 하드웨어는 사용하지 않습니다.",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"참고: 일부 기능은 베타 또는 로드맵 단계입니다. LumiGo는 의학적 진단을 제공하거나 전문가의 조언을 대체하지 않습니다.",
+"Apple · Chưa hỗ trợ":"Apple · 아직 지원되지 않음",
+"Google · Chưa hỗ trợ":"Google · 아직 지원되지 않음",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"현재 이메일과 비밀번호 로그인을 지원합니다.",
+"Nhập lại mật khẩu":"비밀번호 다시 입력",
+});
+Object.assign(T.th, {
+"Chưa kết nối dịch vụ tạo video.":"ยังไม่ได้เชื่อมต่อบริการสร้างวิดีโอ",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"เบต้า: บทบาท AI ทำงานร่วมกันภายในหนึ่งรอบ",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"จะไม่ดำเนินการภายนอกหากคุณยังไม่อนุมัติ",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"เพิ่มประสิทธิภาพตารางด้วยอัลกอริทึมในเครื่อง ไม่ใช้ฮาร์ดแวร์ควอนตัม",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"เพิ่มประสิทธิภาพด้วยอัลกอริทึมในเครื่อง ยังไม่ใช้ฮาร์ดแวร์ควอนตัม",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"หมายเหตุ: บางฟีเจอร์อยู่ในช่วงเบต้าหรือแผนพัฒนา LumiGo ไม่ให้การวินิจฉัยทางการแพทย์และไม่แทนคำแนะนำจากผู้เชี่ยวชาญ",
+"Apple · Chưa hỗ trợ":"Apple · ยังไม่รองรับ",
+"Google · Chưa hỗ trợ":"Google · ยังไม่รองรับ",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"ขณะนี้รองรับการเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน",
+"Nhập lại mật khẩu":"ป้อนรหัสผ่านอีกครั้ง",
+});
+Object.assign(T.es, {
+"Chưa kết nối dịch vụ tạo video.":"El servicio de generación de vídeo aún no está conectado.",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"Beta: los roles de IA colaboran en una sola interacción.",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"No se realizan acciones externas sin tu aprobación.",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"Optimización de horarios con un algoritmo local; no se usa hardware cuántico.",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"Optimizado con un algoritmo local; no se utiliza hardware cuántico.",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"Nota: Algunas funciones están en beta o en la hoja de ruta. LumiGo no ofrece diagnósticos médicos ni sustituye el asesoramiento profesional.",
+"Apple · Chưa hỗ trợ":"Apple · Aún no disponible",
+"Google · Chưa hỗ trợ":"Google · Aún no disponible",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"Actualmente se admite el inicio de sesión con correo electrónico y contraseña.",
+"Nhập lại mật khẩu":"Vuelve a introducir la contraseña",
+});
+Object.assign(T.fr, {
+"Chưa kết nối dịch vụ tạo video.":"Le service de génération vidéo n’est pas encore connecté.",
+"Bản beta: các vai trò AI phối hợp trong một lượt.":"Bêta : les rôles IA collaborent en une seule interaction.",
+"Không thực hiện hành động bên ngoài nếu chưa được bạn duyệt.":"Aucune action externe n’est effectuée sans votre approbation.",
+"Tối ưu lịch bằng thuật toán cục bộ; không dùng phần cứng lượng tử.":"Optimisation du planning par algorithme local ; aucun matériel quantique n’est utilisé.",
+"Tối ưu bằng thuật toán cục bộ; chưa dùng phần cứng lượng tử.":"Optimisé par un algorithme local ; aucun matériel quantique n’est utilisé.",
+"Ghi chú: Một số tính năng đang ở giai đoạn beta hoặc lộ trình; LumiGo không đưa ra chẩn đoán y khoa và không thay thế tư vấn chuyên môn.":"Remarque : certaines fonctions sont en bêta ou prévues. LumiGo ne fournit pas de diagnostic médical et ne remplace pas un avis professionnel.",
+"Apple · Chưa hỗ trợ":"Apple · Pas encore disponible",
+"Google · Chưa hỗ trợ":"Google · Pas encore disponible",
+"Hiện hỗ trợ đăng nhập bằng Email &amp; mật khẩu.":"La connexion par e-mail et mot de passe est actuellement prise en charge.",
+"Nhập lại mật khẩu":"Saisissez à nouveau le mot de passe",
+});
 })();
