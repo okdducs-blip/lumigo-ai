@@ -54,14 +54,30 @@ export default {
    quotaReservation={userId,usageDate:q.usage_date};
    const baseInstructions="You are LumiGo AI. Reply in the user's language (locale: "+locale+"). Be concise, specific, honest about uncertainty, and do not claim external actions.";
    let answer="";
-   const agentInstructions=mode==="agent_team"
-    ? " Handle this as a coordinated team-planning task in ONE response. Structure the answer into four clearly labeled sections: Research Agent (goals, audience, constraints, assumptions); Strategy Agent (positioning, priorities, practical strategy); Execution Agent (ordered actions, deliverables, timeline and measurable success criteria); Reviewer Agent (risks, costs, privacy/security/legal concerns and corrections). Make the roles critically review one another, resolve contradictions, and finish with a concise integrated recommendation. Do not claim that independent agents or external tools were actually run."
-    : "";
-   const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions+agentInstructions,input:[...safeHistory,{role:"user",content:imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message}],max_output_tokens:mode==="agent_team"?1400:700}),signal:AbortSignal.timeout(30000)});
-   const data=await ai.json();
-   if(!ai.ok)throw new Error("AI provider request failed");
-   answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
-   if(!answer)throw new Error("AI returned an empty response");
+   const userContent=imageData?[{type:"input_text",text:message||"Describe this image."},{type:"input_image",image_url:imageData,detail:"auto"}]:message;
+   if(mode==="agent_team"){
+    const agents=[
+     {name:"Research Agent",focus:"Research the task: clarify objective, audience, context, constraints, assumptions, and missing information."},
+     {name:"Strategy Agent",focus:"Develop strategy: compare viable approaches, prioritize the highest-value path, and explain why."},
+     {name:"Execution Agent",focus:"Create an executable plan: ordered steps, deliverables, owners/roles, realistic milestones, and measurable success criteria."},
+     {name:"Reviewer Agent",focus:"Independently challenge the plan: identify factual gaps, risks, dependencies, costs, privacy/security/legal issues, and concrete corrections."}
+    ];
+    const outputs=await Promise.all(agents.map(async agent=>{
+     const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions+" You are the "+agent.name+". Work independently; do not pretend to have run tools or taken external actions. "+agent.focus+" Return a concise, evidence-aware analysis in the user's language.",input:[...safeHistory,{role:"user",content:userContent}],max_output_tokens:550}),signal:AbortSignal.timeout(25000)});
+     const result=await response.json();
+     if(!response.ok)throw new Error("An agent request failed");
+     const text=typeof result.output_text==="string"?result.output_text:extractText(result.output);
+     if(!text?.trim())throw new Error("An agent returned an empty result");
+     return {name:agent.name,text:text.trim()};
+    }));
+    answer=outputs.map(agent=>"## "+agent.name+"\\n"+agent.text).join("\\n\\n")+"\\n\\n## LumiGo tổng hợp\\nBốn vai trò đã phân tích độc lập. Hãy đối chiếu các đề xuất và xác minh thông tin quan trọng trước khi thực hiện; LumiGo chưa thực hiện hành động bên ngoài.";
+   }else{
+    const ai=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model,instructions:baseInstructions,input:[...safeHistory,{role:"user",content:userContent}],max_output_tokens:700}),signal:AbortSignal.timeout(30000)});
+    const data=await ai.json();
+    if(!ai.ok)throw new Error("AI provider request failed");
+    answer=typeof data.output_text==="string"?data.output_text:extractText(data.output);
+    if(!answer)throw new Error("AI returned an empty response");
+   }
    quotaReservation=null;
    return json({answer,remaining,mode},200,cors);
   }catch{
