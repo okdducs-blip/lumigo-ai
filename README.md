@@ -10,7 +10,7 @@ LumiGo is a multilingual AI assistant web app in beta, built with a responsive w
 - The Worker is configured to call the OpenAI Responses API using an allowlist of model IDs; a successful mock test does not prove the configured provider model is enabled for the deployed account.
 - Supabase enforces a limit of 10 AI requests per account per UTC day. After sign-in, the UI reads the current account's usage row through its own RLS-protected SELECT policy.
 - A reserved daily use is refunded when the AI provider fails or returns an empty response, when the refund RPC succeeds.
-- The Agent Team preview uses one AI request with a structured multi-role instruction; it is not a set of independent agents.
+- Multi-Agent Hub now sends four independent parallel specialist requests (Research, Strategy, Execution and Reviewer) and combines their separate outputs. It uses the selected model and one reserved daily quota unit; no external actions are executed.
 
 ## Not yet implemented
 - Apple and Google OAuth are intentionally disabled until each provider is configured in Supabase.
