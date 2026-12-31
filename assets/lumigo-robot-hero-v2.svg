@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 900" role="img" aria-labelledby="title desc">
+<title id="title">LumiGo AI robot mascot</title><desc id="desc">A friendly white, electric blue and gold robot holding a glowing AI globe in a bright futuristic city.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dff2ff"/><stop offset=".62" stop-color="#f4faff"/><stop offset="1" stop-color="#fff8e9"/></linearGradient>
+ <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eaf5ff"/><stop offset="1" stop-color="#b8d9f7"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#53baff"/><stop offset=".5" stop-color="#1675cf"/><stop offset="1" stop-color="#0b397b"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a7"/><stop offset=".5" stop-color="#e9b844"/><stop offset="1" stop-color="#a96a13"/></linearGradient>
+ <radialGradient id="globe"><stop stop-color="#fff"/><stop offset=".28" stop-color="#a8edff"/><stop offset=".7" stop-color="#2d9eea"/><stop offset="1" stop-color="#0b4f9c"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1100" height="900" rx="54" fill="url(#sky)"/>
+<circle cx="825" cy="210" r="145" fill="#fff" opacity=".48"/><circle cx="825" cy="210" r="105" fill="#fff" opacity=".45"/>
+<!-- futuristic city -->
+<g fill="#b9dcf5" opacity=".72">
+ <path d="M0 540h92V365h90v175h52V300h100v240h52V390h70v150h55V330h80v210h52V405h92v135h50V290h95v250h50V370h75v170h60v360H0z"/>
+</g>
+<g fill="#eaf6ff" opacity=".95">
+ <path d="M0 610h75V440h55v170h55V390h68v220h48V475h72v135h52V420h78v190h54V460h75v150h58V385h70v225h48V455h68v155h55V420h72v190h65v290H0z"/>
+</g>
+<g stroke="#77b8e7" stroke-width="5" opacity=".42">
+ <path d="M94 470h42m-42 28h42m-42 28h42m-42 28h42M180 430h42m-42 28h42m-42 28h42m-42 28h42M332 510h48m-48 28h48M490 455h48m-48 28h48m-48 28h48M780 425h42m-42 28h42m-42 28h42M930 470h45m-45 28h45m-45 28h45"/>
+</g>
+<path d="M0 710Q260 650 520 710T1100 690V900H0Z" fill="#d9edfc" opacity=".7"/>
+<ellipse cx="535" cy="806" rx="290" ry="38" fill="#438fc9" opacity=".2" filter="url(#shadow)"/>
+<!-- orbit accents -->
+<ellipse cx="540" cy="475" rx="365" ry="315" fill="none" stroke="#7ec7f5" stroke-width="3" opacity=".45" stroke-dasharray="9 16"/>
+<circle cx="860" cy="360" r="13" fill="#e8b943"/><circle cx="210" cy="470" r="9" fill="#58b8f2"/>
+<!-- robot antenna -->
+<path d="M535 150V112" stroke="#d4a53a" stroke-width="13" stroke-linecap="round"/><circle cx="535" cy="95" r="25" fill="url(#gold)" stroke="#fff" stroke-width="7"/>
+<!-- head -->
+<rect x="350" y="145" width="370" height="310" rx="105" fill="url(#shell)" stroke="#8ebfe9" stroke-width="12"/>
+<path d="M390 230Q535 135 680 230" fill="none" stroke="#fff" stroke-width="17" opacity=".9"/>
+<rect x="382" y="220" width="306" height="190" rx="70" fill="#0b3764"/>
+<rect x="392" y="230" width="286" height="170" rx="62" fill="url(#blue)"/>
+<ellipse cx="465" cy="305" rx="24" ry="31" fill="#b9efff" filter="url(#glow)"/><ellipse cx="605" cy="305" rx="24" ry="31" fill="#b9efff" filter="url(#glow)"/>
+<path d="M500 355Q535 382 570 355" fill="none" stroke="#9de5ff" stroke-width="10" stroke-linecap="round"/>
+<!-- ears -->
+<rect x="320" y="260" width="48" height="105" rx="22" fill="url(#blue)" stroke="#fff" stroke-width="8"/>
+<rect x="705" y="260" width="48" height="105" rx="22" fill="url(#blue)" stroke="#fff" stroke-width="8"/>
+<!-- torso -->
+<path d="M405 455Q535 425 665 455L710 700Q535 770 360 700Z" fill="url(#shell)" stroke="#8ebfe9" stroke-width="12"/>
+<path d="M430 490Q535 465 640 490L665 675Q535 725 405 675Z" fill="#f8fcff" stroke="#c6e1f7" stroke-width="7"/>
+<path d="M470 545h130" stroke="#d6eaff" stroke-width="10" stroke-linecap="round"/>
+<circle cx="535" cy="615" r="48" fill="url(#gold)" stroke="#fff" stroke-width="9"/><path d="M500 615q35-42 70 0q-35 42-70 0" fill="none" stroke="#fff9df" stroke-width="8"/>
+<!-- arms -->
+<path d="M395 490Q325 500 310 590L280 675" fill="none" stroke="#a9d2f3" stroke-width="68" stroke-linecap="round"/>
+<path d="M675 485Q760 500 770 575" fill="none" stroke="#a9d2f3" stroke-width="68" stroke-linecap="round"/>
+<path d="M395 490Q325 500 310 590L280 675" fill="none" stroke="url(#shell)" stroke-width="52" stroke-linecap="round"/>
+<path d="M675 485Q760 500 770 575" fill="none" stroke="url(#shell)" stroke-width="52" stroke-linecap="round"/>
+<!-- hand + globe -->
+<circle cx="790" cy="600" r="66" fill="url(#shell)" stroke="#8ebfe9" stroke-width="9"/>
+<circle cx="790" cy="590" r="88" fill="url(#globe)" stroke="#fff" stroke-width="10" filter="url(#glow)"/>
+<path d="M730 590h120M790 505q-55 85 0 170M790 505q55 85 0 170M740 550q50 30 100 0M740 630q50-30 100 0" fill="none" stroke="#c5f4ff" stroke-width="5" opacity=".8"/>
+<path d="M280 675q-28 8-30 42q34 22 62-2l14-34" fill="url(#shell)" stroke="#8ebfe9" stroke-width="9"/>
+<!-- legs and feet -->
+<path d="M445 700v60m180-60v60" stroke="#9bc8ed" stroke-width="54" stroke-linecap="round"/>
+<path d="M405 770q40-30 85 0v28q-40 30-85 0zm180 0q40-30 85 0v28q-40 30-85 0z" fill="url(#blue)" stroke="#fff" stroke-width="8"/>
+<!-- details -->
+<path d="M460 165q75-40 150 0" fill="none" stroke="#e5b94f" stroke-width="8" stroke-linecap="round"/>
+<path d="M345 540l-32 20m367-20 32 20" stroke="#e7bd5b" stroke-width="8" stroke-linecap="round"/>
+<g fill="#e8b943"><path d="M180 220l9 25 25 9-25 9-9 25-9-25-25-9 25-9z"/><path d="M930 520l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/></g>
+<g fill="#fff" opacity=".9"><circle cx="240" cy="300" r="8"/><circle cx="910" cy="270" r="7"/><circle cx="850" cy="710" r="6"/></g>
+</svg>
