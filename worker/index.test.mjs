@@ -452,3 +452,44 @@ test("modern Supabase secret key is also used correctly when refunding quota", a
     }
   } finally { globalThis.fetch = originalFetch; }
 });
+
+
+test("Agent Team runs four independent specialist requests in parallel and returns each result", async () => {
+  const originalFetch = globalThis.fetch;
+  const providerCalls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/auth/v1/user")) return jsonResponse({ id: "00000000-0000-0000-0000-000000000001" });
+    if (target.includes("siteverify")) return jsonResponse({ success: true, hostname: env.ALLOWED_HOSTNAME });
+    if (target.endsWith("/rpc/consume_daily_quota")) return jsonResponse({ allowed: true, remaining: 9, usage_date: "2026-12-31" });
+    if (target === "https://api.openai.com/v1/responses") {
+      const body = JSON.parse(options.body);
+      providerCalls.push(body.instructions);
+      const role = ["Research Agent", "Strategy Agent", "Execution Agent", "Reviewer Agent"].find(name => body.instructions.includes(name));
+      assert.ok(role, "each provider request must have a distinct specialist role");
+      return jsonResponse({ output_text: role + " result" });
+    }
+    throw new Error("Unexpected URL: " + target);
+  };
+  try {
+    const base = await makeRequest();
+    const body = await base.json();
+    const request = new Request(base.url, {
+      method: "POST",
+      headers: base.headers,
+      body: JSON.stringify({ ...body, mode: "agent_team", message: "Create a launch plan" })
+    });
+    const response = await worker.fetch(request, env);
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(providerCalls.length, 4);
+    for (const role of ["Research Agent", "Strategy Agent", "Execution Agent", "Reviewer Agent"]) {
+      assert.match(result.answer, new RegExp(role));
+      assert.match(result.answer, new RegExp(role + " result"));
+    }
+    assert.equal(result.mode, "agent_team");
+    assert.equal(result.remaining, 9);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
